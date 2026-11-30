@@ -120,11 +120,11 @@ export default function Footer() {
               loading="lazy"
             />
           </a>
-          <a href="https://fazier.com" target="_blank" rel="noopener noreferrer">
+          <a href="https://fazier.com/launches/color-analysis-quiz" target="_blank" rel="noopener noreferrer">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light"
-              alt="Fazier badge"
+              alt="Color Analysis Quiz on Fazier"
               width="120"
               height="40"
               loading="lazy"

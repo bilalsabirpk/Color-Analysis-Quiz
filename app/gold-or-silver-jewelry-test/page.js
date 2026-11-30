@@ -14,7 +14,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: [
+  keywords: ['jewellery test undertone', 'jewelry test undertone', 'jewellery undertone test', 
     'gold or silver jewelry test',
     'gold or silver quiz',
     'does gold or silver look better on me',

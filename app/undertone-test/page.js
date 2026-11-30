@@ -19,7 +19,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: [
+  keywords: ['undertone finder', 'skin undertone finder', 
     'undertone test',
     'warm or cool undertone test',
     'skin undertone test',

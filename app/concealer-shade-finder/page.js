@@ -13,7 +13,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: ['concealer shade finder', 'what concealer shade am i', 'concealer color finder', 'color corrector for dark circles', 'what color corrector do i need', 'concealer for dark skin', 'concealer undertone', 'concealer match finder', 'concealer shade quiz', 'concealer quiz', 'concealer finder', 'concealer matcher', 'shade finder concealer', 'concealer color finder quiz'],
+  keywords: ['concealer shade', 'concealer shades', 'concealer shade finder', 'what concealer shade am i', 'concealer color finder', 'color corrector for dark circles', 'what color corrector do i need', 'concealer for dark skin', 'concealer undertone', 'concealer match finder', 'concealer shade quiz', 'concealer quiz', 'concealer finder', 'concealer matcher', 'shade finder concealer', 'concealer color finder quiz'],
   alternates: { canonical: PATH },
   openGraph: { ...OG_DEFAULTS, url: PATH, title: TITLE, description: DESCRIPTION },
 };

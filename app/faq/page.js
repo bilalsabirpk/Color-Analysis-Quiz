@@ -6,6 +6,7 @@ import Icon from '@/components/Icon';
 
 export const metadata = {
   title: { absolute: 'Color Analysis FAQ: Seasons, Undertones & the Quiz' },
+  keywords: ['color analysis faq', 'is color analysis accurate', 'is color analysis quiz accurate', 'how accurate is online color analysis', 'can your color season change', 'can my color season change', 'what is the most common color season'],
   description:
     'Color analysis questions answered: the 4 color seasons, 12 and 16 season color analysis, warm vs cool undertones, and how our free color analysis quiz works.',
   alternates: { canonical: '/faq' },

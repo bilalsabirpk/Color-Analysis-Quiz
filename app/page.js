@@ -28,7 +28,7 @@ export const metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
   // Search Console queries the homepage is targeting.
-  keywords: [
+  keywords: ['what colors suit me quiz', 'what colors suit me best quiz', 'what colors suit me free', 'what colors look good on me quiz', 'what is my skin tone season', 
     'colour analysis free',
     'color analysis test free',
     'seasonal color analysis quiz',

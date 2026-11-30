@@ -15,7 +15,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: ['does this color suit me', 'what colors suit me', 'color checker', 'does this color look good on me', 'color season checker', 'is this color in my palette', 'color suitability test'],
+  keywords: ['what colors suit me', 'what colors suit me best', 'what colors suit me test', 'what colors look good on me', 'does this color suit me', 'what colors suit me', 'color checker', 'does this color look good on me', 'color season checker', 'is this color in my palette', 'color suitability test'],
   alternates: { canonical: PATH },
   openGraph: { ...OG_DEFAULTS, url: PATH, title: TITLE, description: DESCRIPTION },
 };

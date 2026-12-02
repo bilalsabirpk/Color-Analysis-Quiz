@@ -20,7 +20,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: [
+  keywords: ['season color', 'season colors', 'seasons colors', 'seasonal color', 'color season', 'color type', 
     'seasonal color palettes',
     'seasonal color palette',
     '12 season color palettes',

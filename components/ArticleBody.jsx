@@ -32,7 +32,7 @@ export default function ArticleBody({ blocks, paletteImage, outfitImage, compare
         if (block.type === 'table') {
           return (
             <div key={i} className="cp-table-wrap tg-table" tabIndex={0} role="region" aria-label={block.caption}>
-              <table className="cp-table">
+              <table className={block.head.length <= 2 ? 'cp-table cp-table-2col' : 'cp-table'}>
                 <caption className="visually-hidden">{block.caption}</caption>
                 <thead>
                   <tr>

@@ -28,7 +28,7 @@ export const metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
   // Search Console queries the homepage is targeting.
-  keywords: ['color analysis', 'color analysis tool', 'season colour analysis', 'color season analysis', 'what colors suit me quiz', 'what colors suit me best quiz', 'what colors suit me free', 'what colors look good on me quiz', 'what is my skin tone season', 
+  keywords: ['photo color analysis', 'color analysis upload photo', 'color analysis upload photo free', 'color analysis photo upload', 'find your colors', 'personal color test', 'free color analysis apps', 'what colors am i', 'what is my color quiz', 'what is my color test', 'color quizzes', 'colors quiz', 'color analysis', 'color analysis tool', 'season colour analysis', 'color season analysis', 'what colors suit me quiz', 'what colors suit me best quiz', 'what colors suit me free', 'what colors look good on me quiz', 'what is my skin tone season', 
     'colour analysis free',
     'color analysis test free',
     'seasonal color analysis quiz',

@@ -21,7 +21,7 @@ export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   // Search Console queries this page is targeting.
-  keywords: [
+  keywords: ['what season am i quiz free', '12 season quiz', 'color analysis quiz no photo', 'which color season are you', 'which colour season are you', 'find your season', 'what colour season am i', 'find my colour season', 
     'what season are you',
     'colour season finder',
     'what season am i',

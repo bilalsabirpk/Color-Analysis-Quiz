@@ -41,7 +41,7 @@ export default function ToolGuide({ path, className = '' }) {
           if (b.type === 'table') {
             return (
               <div key={i} className="cp-table-wrap tg-table" tabIndex={0} role="region" aria-label={b.caption}>
-                <table className="cp-table">
+                <table className={b.head.length <= 2 ? 'cp-table cp-table-2col' : 'cp-table'}>
                   <caption className="visually-hidden">{b.caption}</caption>
                   <thead>
                     <tr>

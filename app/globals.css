@@ -1516,6 +1516,8 @@
   .tool-guide h3{margin-top:30px;}
   .tool-guide .tg-table,.prose .tg-table{margin:4px 0 22px;}
   .tool-guide .cp-table{min-width:560px;}
+  .cp-table.cp-table-2col,.tool-guide .cp-table.cp-table-2col{min-width:0;}
+  .cp-table-2col tbody th[scope="row"]{white-space:normal;}
   .tool-guide .cp-table th[scope="row"]{background:#fff;white-space:normal;font-weight:700;border-bottom:1px solid var(--line);}
   .tool-guide .cp-table tr:last-child th{border-bottom:0;}
   .tool-guide .cp-table a,.tool-guide .cp-table th[scope="row"] a{font-weight:700;color:var(--purple);text-decoration:underline;text-decoration-color:#d8c6f5;text-underline-offset:2px;}

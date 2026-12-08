@@ -1,5 +1,6 @@
 import { withLinks } from '@/components/ArticleBody';
 import { TOOL_GUIDES } from '@/lib/tool-guides';
+import { TOOL_RELATED_GUIDES } from '@/lib/tool-related-guides';
 
 // Long-form guide shown under each tool (lib/tool-guides.js). Supports
 // h2, h3, p, ul, ol and table blocks; text may contain **bold** and
@@ -19,6 +20,8 @@ export default function ToolGuide({ path, className = '' }) {
   const guide = TOOL_GUIDES[path];
   if (!guide) return null;
   const headingId = `guide-${path.replace(/\W+/g, '')}`;
+  const linkedText = JSON.stringify(guide.blocks);
+  const readNext = (TOOL_RELATED_GUIDES[path] || []).filter(([slug]) => !linkedText.includes(`(/guides/${slug})`));
 
   return (
     <section className={className} aria-labelledby={headingId}>
@@ -73,6 +76,16 @@ export default function ToolGuide({ path, className = '' }) {
           }
           return null;
         })}
+        {readNext.length > 0 && (
+          <>
+            <h2>Related guides</h2>
+            <ul>
+              {readNext.map(([slug, label]) => (
+                <li key={slug}>{withLinks(`[${label}](/guides/${slug})`)}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </section>
   );

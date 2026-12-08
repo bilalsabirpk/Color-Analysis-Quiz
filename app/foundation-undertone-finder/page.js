@@ -14,7 +14,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: [
+  keywords: ['find foundation shade', 'find my shade', 'find my foundation', 'what foundation shade am i', 'what foundation colour am i', 'foundation colour match', 'match my foundation', 'match foundation shades', 'find shade match', 'what is my undertone for foundation', 'undertone shade finder', 
     'foundation undertone test',
     'foundation undertone finder',
     'what foundation undertone am i',

@@ -13,7 +13,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: ['eyeshadow color finder', 'what eyeshadow colors suit me', 'eyeshadow shade finder', 'best eyeshadow for my skin tone', 'eyeshadow for my color season', 'eyeshadow color quiz'],
+  keywords: ['what color eyeshadow should i wear quiz', 'eyeshadow color finder', 'what eyeshadow colors suit me', 'eyeshadow shade finder', 'best eyeshadow for my skin tone', 'eyeshadow for my color season', 'eyeshadow color quiz'],
   alternates: { canonical: PATH },
   openGraph: { ...OG_DEFAULTS, url: PATH, title: TITLE, description: DESCRIPTION },
 };

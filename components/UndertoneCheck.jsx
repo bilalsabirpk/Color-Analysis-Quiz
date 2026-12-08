@@ -60,8 +60,8 @@ const QUESTIONS = [
     id: 'chroma',
     q: 'Bold, saturated colors on you feel…',
     options: [
-      { label: 'Great — they light me up', value: { bright: 2 } },
-      { label: 'Too much — softer shades suit me', value: { soft: 2 } },
+      { label: 'Great, they light me up', value: { bright: 2 } },
+      { label: 'Too much, softer shades suit me', value: { soft: 2 } },
       { label: 'Depends on the color', value: {} },
     ],
   },
@@ -80,7 +80,7 @@ const SEASONS = {
     icon: 'summer',
     tagline: 'Cool & Soft',
     palette: ['#A7C6DA', '#C9A9D9', '#7F95D1', '#9FB8AD', '#D8A7B1', '#8E9AAF'],
-    tip: 'Dusty, blended cool shades flatter you most — think rose, powder blue and soft grey.',
+    tip: 'Dusty, blended cool shades flatter you most, think rose, powder blue and soft grey.',
   },
   autumn: {
     name: 'Autumn',
@@ -94,7 +94,7 @@ const SEASONS = {
     icon: 'winter',
     tagline: 'Cool & Bold',
     palette: ['#0B1F3A', '#7A0C2E', '#00727A', '#4B0082', '#C40233', '#1C1C1C'],
-    tip: 'High contrast and saturated jewel tones suit you — true black and white too.',
+    tip: 'High contrast and saturated jewel tones suit you, true black and white too.',
   },
 };
 
@@ -272,7 +272,7 @@ export default function UndertoneCheck({
                 </p>
                 {result.undertone === 'Neutral' && (
                   <p className="ut-note">
-                    Neutral undertones can often borrow from a neighbouring season — the
+                    Neutral undertones can often borrow from a neighbouring season, the
                     photo quiz will narrow it down.
                   </p>
                 )}

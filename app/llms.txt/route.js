@@ -2,7 +2,7 @@ import { siteConfig } from '@/lib/site-config';
 import { TOOLS } from '@/lib/tools';
 import { GUIDES } from '@/lib/guides-data';
 
-// /llms.txt: a plain-text map of the site for AI assistants and answer
+// /llms.txt: a plain-text map of the site for assistants and answer
 // engines (https://llmstxt.org). Built from the same lists as the menus and
 // sitemap, so new tools and guides appear automatically.
 

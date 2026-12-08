@@ -12,6 +12,7 @@ import {
 import QuizScriptLoader from '@/components/QuizScriptLoader';
 import UndertoneCheck from '@/components/UndertoneCheck';
 import BlogPreview from '@/components/BlogPreview';
+import GuideTopics from '@/components/GuideTopics';
 import UploadCta from '@/components/UploadCta';
 import HeroSection from '@/components/HeroSection';
 import QuizLaunchers from '@/components/QuizLaunchers';
@@ -159,6 +160,9 @@ export default function HomePage() {
 
         {/* Latest 3 blog posts (server-rendered, crawlable). */}
         <BlogPreview limit={3} />
+
+        {/* Hub of popular guides by topic (crawlable internal links). */}
+        <GuideTopics />
 
         <FaqPreview />
 

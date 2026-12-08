@@ -13,7 +13,7 @@ const DESCRIPTION =
 export const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  keywords: ['what is your contrast', 'what is my contrast', 'personal contrast test', 'contrast level test', 'high contrast coloring', 'low contrast coloring', 'color contrast test', 'what is my contrast level', 'contrast color analysis'],
+  keywords: ['am i high contrast or low contrast', 'my contrast', 'high contrast test', 'contrast level color analysis', 'what is your contrast', 'high vs medium contrast face', 'what is your contrast', 'what is my contrast', 'personal contrast test', 'contrast level test', 'high contrast coloring', 'low contrast coloring', 'color contrast test', 'what is my contrast level', 'contrast color analysis'],
   alternates: { canonical: PATH },
   openGraph: { ...OG_DEFAULTS, url: PATH, title: TITLE, description: DESCRIPTION },
 };

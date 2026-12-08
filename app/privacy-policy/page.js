@@ -29,14 +29,14 @@ export default function PrivacyPolicyPage() {
               When you upload a photo to the color analysis quiz, it is processed entirely
               in your own browser using the HTML5 Canvas API. The photo is never uploaded
               to, transmitted to, or stored on any server operated by us or any third
-              party. If you close or reload the tab, the photo is gone — we have no copy
+              party. If you close or reload the tab, the photo is gone, we have no copy
               of it and no way to retrieve it.
             </p>
 
             <h2>2. Local storage</h2>
             <p>
               The site uses your browser&apos;s local storage (not cookies) to remember
-              things you choose to save between visits — favorited results and any custom
+              things you choose to save between visits, favorited results and any custom
               colors you add to a season&apos;s palette. This data stays on your device,
               is never transmitted to us, and can be cleared at any time by clearing your
               browser&apos;s site data for this domain.
@@ -74,7 +74,7 @@ export default function PrivacyPolicyPage() {
             <h2>4. Analytics</h2>
             <p>
               If enabled, this site may use a standard web analytics service (such as
-              Google Analytics) to understand aggregate traffic — for example, which pages
+              Google Analytics) to understand aggregate traffic, for example, which pages
               are visited and roughly how many people visit. Analytics data is aggregated
               and is not linked to the photos you process in the quiz, which never leave
               your browser in the first place.

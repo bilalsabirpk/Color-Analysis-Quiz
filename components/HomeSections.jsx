@@ -144,7 +144,7 @@ export function ColorAnalysisGuide() {
             </p>
             <p>
               Think of it as a seasonal color analysis quiz and a personal color test in one.
-              Many AI color analysis apps upload your selfie to a server; this one reads your
+              Many color analysis apps upload your selfie to a server; this one reads your
               photo directly in your browser, so you can find your color palette and answer
               &ldquo;what is my color season?&rdquo; without your picture ever leaving your
               device. No photo handy? Try the{' '}

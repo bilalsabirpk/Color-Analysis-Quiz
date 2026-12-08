@@ -14,7 +14,7 @@ var SEASONS = {
     desc:'Warm, clear and golden undertones with light-to-medium depth. You shine in fresh, bright, slightly warm colors.',
     best:['#FFD166','#F6A94A','#F0C808','#8CC084','#5FA8D3','#F17300','#EF5B5B','#7BC4C4','#F9C74F','#90BE6D','#F8961E','#C9CBA3'],
     avoid:['#4B3F72','#2C2C54','#000000','#7A004F','#5A5A5A'],
-    metals:'Gold and rose-gold jewelry brighten your complexion beautifully — save silver for accent pieces only.',
+    metals:'Gold and rose-gold jewelry brighten your complexion beautifully, save silver for accent pieces only.',
     makeup:'Warm, peachy or coral blush and lipstick tones; golden-based foundation rather than pink-based.',
     styling:'Lean into warm brights and ivory instead of stark white; camel and warm denim make great neutrals.',
     neutrals:'Ivory, camel, warm beige, light gold-grey.'
@@ -36,7 +36,7 @@ var SEASONS = {
     avoid:['#FF69B4','#00FFFF','#C0C0C0','#0000FF','#FFFFFF'],
     metals:'Antique or yellow gold, bronze and copper tones are your best friends; steer clear of icy silver.',
     makeup:'Terracotta, brick or warm brown blush and lipstick; golden or olive-based foundation.',
-    styling:'Rich, warm layering colors — rust, olive, mustard and chocolate — beat anything stark or icy.',
+    styling:'Rich, warm layering colors, rust, olive, mustard and chocolate, beat anything stark or icy.',
     neutrals:'Camel, chocolate brown, warm khaki, cream.'
   },
   winter: {
@@ -146,7 +146,7 @@ function weightedAverage(values, weights){
  *  - warmth   = (R + G) - 2*B of the SKIN sample → positive = warm/golden undertone, negative = cool/pink-blue undertone
  *  - depth    = weighted-average HSL lightness across skin (and hair/eyes if sampled) → how light vs deep you read overall
  *  - contrast = spread between your lightest and darkest sampled feature → separates soft (Summer/Spring) from bold (Winter/Autumn-deep)
- * hairRgb / eyesRgb are optional — pass null to fall back to a skin-only estimate.
+ * hairRgb / eyesRgb are optional, pass null to fall back to a skin-only estimate.
  */
 function classifySeasonFull(skinRgb, hairRgb, eyesRgb){
   var skinHsl = rgbToHsl(skinRgb[0], skinRgb[1], skinRgb[2]);
@@ -173,7 +173,7 @@ function classifySeasonFull(skinRgb, hairRgb, eyesRgb){
   if(lightnessValues.length > 1){
     contrast = Math.max.apply(null, lightnessValues) - Math.min.apply(null, lightnessValues);
   } else {
-    // no hair/eye sample — fall back to a saturation-based proxy for contrast
+    // no hair/eye sample, fall back to a saturation-based proxy for contrast
     contrast = skinHsl.s < 22 ? 15 : 45;
   }
 
@@ -300,8 +300,8 @@ var state = {
   lastResult: null,
   activeSeasonTab: 'spring',
   drapeColor: null,
-  recolorMode: 'clothing', // 'clothing' (coat/shirt) or 'background' — which region we detect + recolor
-  clothingSample: null,   // {x, y, rgb} — the currently detected region's color we search for and replace
+  recolorMode: 'clothing', // 'clothing' (coat/shirt) or 'background', which region we detect + recolor
+  clothingSample: null,   // {x, y, rgb}, the currently detected region's color we search for and replace
   originalPhotoImg: null  // cached pristine Image of the sampled photo, so re-recoloring never drifts
 };
 
@@ -416,7 +416,7 @@ function handleIncomingFile(file){
     return;
   }
   if(file.size > MAX_BYTES){
-    showUploadError('That file is too large — please upload something under 10MB.');
+    showUploadError('That file is too large, please upload something under 10MB.');
     return;
   }
   var reader = new FileReader();
@@ -476,7 +476,7 @@ function sampleAtRelative(target, rx, ry){
   try{
     data = ctx.getImageData(x0,y0,w,h).data;
   }catch(e){
-    // canvas got tainted (shouldn't happen with data URLs) — fall back gracefully
+    // canvas got tainted (shouldn't happen with data URLs), fall back gracefully
     data = ctx.getImageData(0,0,1,1).data;
   }
   var r=0,g=0,b=0,count=0;
@@ -608,7 +608,7 @@ function getCustomColorsFor(seasonKey){
 }
 /** Saves `hex` as a custom color for that season. Returns false (and adds
  * nothing) when it's already one of that season's built-in best colors, or
- * already been added before — so callers never end up with the same swatch
+ * already been added before, so callers never end up with the same swatch
  * listed twice. Returns true when it was actually newly added. */
 function addCustomColorFor(seasonKey, hex){
   var season = SEASONS[seasonKey];
@@ -627,7 +627,7 @@ function removeCustomColorFor(seasonKey, hex){
 }
 
 /** Re-renders just the "Your Best Colors" swatch rows (main + quick-try),
- * including any custom colors the user has added — without touching the
+ * including any custom colors the user has added, without touching the
  * photo/canvas, so this never disturbs whatever's currently applied. */
 function refreshPaletteRows(){
   if(!state.lastResult) return;
@@ -646,7 +646,7 @@ function refreshPaletteRows(){
 
 /** The quiz results and the Season Explorer both display the same
  * per-season custom-color list, but each renders its own DOM independently
- * — so whichever side changes it needs to poke the other one to re-render
+ *, so whichever side changes it needs to poke the other one to re-render
  * too, or an add/remove on one wouldn't be reflected on the other until an
  * unrelated re-render happened to occur. Only re-renders when that season's
  * tab is the one currently open, so it's cheap to call after every change. */
@@ -661,10 +661,10 @@ function renderResults(result){
   var season = SEASONS[result.season];
   document.getElementById('resultPhoto').src = result.photoDataUrl;
   document.getElementById('resultSeasonName').innerHTML = icon(season.icon, 28) + ' ' + season.name;
-  document.getElementById('resultTagline').textContent = season.tagline + ' — ' + season.desc;
+  document.getElementById('resultTagline').textContent = season.tagline + ', ' + season.desc;
 
   // HEX/RGB/HSL cards show whichever color is currently applied to the photo
-  // (kept in sync live by updateAppliedColorInfo — see applyColorToPhoto),
+  // (kept in sync live by updateAppliedColorInfo, see applyColorToPhoto),
   // not the original skin sample; Undertone/Contrast stay about the person.
   document.getElementById('detUndertone').textContent = result.classification.undertone;
   document.getElementById('detContrast').textContent = result.classification.contrastLabel || '';
@@ -682,7 +682,7 @@ function renderResults(result){
 
   document.getElementById('resultPhoto').style.display = '';
 
-  // fresh result / fresh photo — never reuse a garment/background sample
+  // fresh result / fresh photo, never reuse a garment/background sample
   // from a previous photo (applyColorToPhoto below also refreshes all the
   // caption/hint copy for both the results-page tool and the Harmony one)
   state.clothingSample = null;
@@ -701,7 +701,7 @@ function fillPaletteRow(mountId, colors, isAvoid, onSelect, customHexes, onRemov
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'swatch' + (isCustom ? ' is-custom' : '');
-    btn.setAttribute('aria-label', (isAvoid?'Avoid ':'') + hex + (isCustom ? ' — your added color' : '') + ' — click to copy and apply');
+    btn.setAttribute('aria-label', (isAvoid?'Avoid ':'') + hex + (isCustom ? ', your added color' : '') + ', click to copy and apply');
     btn.innerHTML = '<div class="sw-color" style="background:'+hex+'"></div><div class="sw-label">'+hex+(isCustom?' '+icon('star',13):'')+'</div><div class="copied-badge">Copied!</div>';
     btn.addEventListener('click', function(){
       copyToClipboard(hex);
@@ -828,10 +828,10 @@ function legacyCopy(text){
   document.body.appendChild(ta);
   ta.select();
   try{ document.execCommand('copy'); showToast('Copied ' + text + ' to clipboard'); }
-  catch(e){ showToast('Could not copy — please copy manually: ' + text); }
+  catch(e){ showToast('Could not copy, please copy manually: ' + text); }
   document.body.removeChild(ta);
 }
-/** Copies to clipboard without its own toast — used where the caller wants
+/** Copies to clipboard without its own toast, used where the caller wants
  * to show one combined message instead (e.g. "Added + copied"). */
 function silentCopyToClipboard(text){
   if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1006,7 +1006,7 @@ function loadFavorites(){
 }
 function saveFavorites(list){
   try{ window.localStorage.setItem(FAV_KEY, JSON.stringify(list)); }
-  catch(e){ /* private browsing or storage disabled — fail silently */ }
+  catch(e){ /* private browsing or storage disabled, fail silently */ }
 }
 function isFavorited(result){
   if(!result) return false;
@@ -1103,21 +1103,21 @@ function renderSeasonCard(key){
   var customColors = getCustomColorsFor(key);
   var bestSw = s.best.concat(customColors).map(function(c){
     var isCustom = customColors.indexOf(c) !== -1;
-    return '<div class="swatch'+(isCustom?' is-custom':'')+'" tabindex="0" role="button" aria-label="'+c+(isCustom?' — your added color':'')+' — click to add to Your Best Colors and copy">'+
+    return '<div class="swatch'+(isCustom?' is-custom':'')+'" tabindex="0" role="button" aria-label="'+c+(isCustom?', your added color':'')+', click to add to Your Best Colors and copy">'+
       '<div class="sw-color" style="background:'+c+'"></div><div class="sw-label">'+c+(isCustom?' '+icon('star',13):'')+'</div>'+
       '<div class="copied-badge">Added!</div>'+
       (isCustom ? '<button type="button" class="swatch-remove" aria-label="Remove your added color '+c+'" data-hex="'+c+'">×</button>' : '')+
     '</div>';
   }).join('');
-  var avoidSw = s.avoid.map(function(c){ return '<div class="swatch" tabindex="0" role="button" aria-label="Avoid '+c+' — click to copy"><div class="sw-color" style="background:'+c+'"></div><div class="sw-label">'+c+'</div><div class="copied-badge">Copied!</div></div>'; }).join('');
+  var avoidSw = s.avoid.map(function(c){ return '<div class="swatch" tabindex="0" role="button" aria-label="Avoid '+c+', click to copy"><div class="sw-color" style="background:'+c+'"></div><div class="sw-label">'+c+'</div><div class="copied-badge">Copied!</div></div>'; }).join('');
   mount.innerHTML =
     '<div class="season-card" id="season-panel" role="tabpanel">'+
       '<div class="season-card-top">'+
-        '<div><h3>'+icon(s.icon,22)+' '+s.name+'</h3><p class="season-sub">'+s.tagline+' — '+s.desc+'</p></div>'+
+        '<div><h3>'+icon(s.icon,22)+' '+s.name+'</h3><p class="season-sub">'+s.tagline+', '+s.desc+'</p></div>'+
         '<button class="btn btn-primary btn-sm" id="thisIsMySeason" data-key="'+key+'">This Is My Season →</button>'+
       '</div>'+
       '<div class="palette-block">'+
-        '<h3>'+icon('palette',20)+' Best Colors</h3><p class="add-color-hint">Click any color you like — it copies to your clipboard and joins "Your Best Colors" in your results.</p><div class="palette-row" id="seasonBestRow">'+bestSw+'</div>'+
+        '<h3>'+icon('palette',20)+' Best Colors</h3><p class="add-color-hint">Click any color you like, it copies to your clipboard and joins "Your Best Colors" in your results.</p><div class="palette-row" id="seasonBestRow">'+bestSw+'</div>'+
         '<h3>'+icon('cancel',20)+' Colors To Avoid</h3><div class="palette-row avoid-row">'+avoidSw+'</div>'+
         '<div class="tips-grid">'+
           '<div class="tip-card"><p class="tip-title">'+icon('ring')+' Best Metals</p><p>'+s.metals+'</p></div>'+
@@ -1131,7 +1131,7 @@ function renderSeasonCard(key){
   // Best-color swatches: clicking one both copies it AND saves it into this
   // season's personal palette (localStorage), so it shows up as a real,
   // removable swatch in "Your Best Colors" the next time that season's
-  // results are viewed — exactly like the quiz results' own Add Color tool.
+  // results are viewed, exactly like the quiz results' own Add Color tool.
   document.getElementById('seasonBestRow').querySelectorAll('.swatch').forEach(function(sw){
     sw.addEventListener('click', function(e){
       if(e.target.classList.contains('swatch-remove')) return;
@@ -1141,7 +1141,7 @@ function renderSeasonCard(key){
       if(added){
         showToast('Added ' + hex + ' to ' + s.name + '’s Best Colors (and copied it too)!');
       } else if(s.best.indexOf(hex) !== -1){
-        showToast('Copied ' + hex + ' — already one of ' + s.name + '’s best colors!');
+        showToast('Copied ' + hex + ', already one of ' + s.name + '’s best colors!');
       } else {
         showToast('Copied ' + hex + ' to clipboard');
       }
@@ -1206,7 +1206,7 @@ function hexToRgb(hex){
 
 
 /* =========================================================
-   9. NEWSLETTER (client-side validation only — no real backend)
+   9. NEWSLETTER (client-side validation only, no real backend)
    ========================================================= */
 function wireNewsletter(){
   var form = document.getElementById('newsletterForm');
@@ -1225,7 +1225,7 @@ function wireNewsletter(){
     }
     input.setAttribute('aria-invalid','false');
     msg.style.color = '#ffffff';
-    msg.textContent = 'Thanks for subscribing! (Demo only — connect a real email service to go live.)';
+    msg.textContent = 'Thanks for subscribing! (Demo only, connect a real email service to go live.)';
     // NOTE: For production, replace this with a real API call, e.g.:
     // fetch('/api/subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: val})});
     form.reset();
@@ -1311,7 +1311,7 @@ function renderHarmony(hex){
     var items = [hex].concat(colors);
     var html = items.map(function(c, i){
       var isBase = i === 0;
-      return '<button type="button" class="swatch harmony-swatch" data-hex="'+c+'" aria-label="'+c+(isBase?' · base':'')+' — click to copy and try on your photo">'+
+      return '<button type="button" class="swatch harmony-swatch" data-hex="'+c+'" aria-label="'+c+(isBase?' · base':'')+', click to copy and try on your photo">'+
         '<div class="sw-color" style="background:'+c+'"></div>'+
         '<div class="sw-label">'+c+(isBase?' · base':'')+'</div>'+
         '<div class="copied-badge" aria-hidden="true">Applied!</div>'+
@@ -1339,8 +1339,8 @@ function renderHarmony(hex){
 /* =========================================================
    11. GARMENT RECOLOR TOOL
    Finds the pixels that match a sampled "garment" color (your coat/shirt)
-   and replaces just that color — keeping the original shading, folds and
-   highlights intact — instead of drawing a flat shape over the photo.
+   and replaces just that color, keeping the original shading, folds and
+   highlights intact, instead of drawing a flat shape over the photo.
    This is a pixel-color heuristic (hue + saturation matching in HSL
    space), not real garment/segmentation detection, so it works best on a
    single solid-colored garment that's visually distinct from the skin,
@@ -1428,7 +1428,7 @@ function colorsCluster(aHsl, bHsl){
 /** A much STRICTER version of colorsCluster, used only for growing the
  * background flood fill from one grid cell into its immediate neighbor.
  * colorsCluster's looser tolerance is meant for judging "are these two
- * ALREADY-SAMPLED points the same region", a one-shot comparison — but
+ * ALREADY-SAMPLED points the same region", a one-shot comparison, but
  * chaining that same loose tolerance step-by-step across a fine grid
  * lets the fill "leak": a smooth lighting gradient (or shadow/fold on a
  * garment) can drift a little at a time, cell to cell, until the region
@@ -1460,7 +1460,7 @@ function knownSkinHairHsl(){
 /** Shared by initClothingSample/initBackgroundSample: throws out any
  * candidate point that clearly matches a known skin/hair tone, clusters
  * what's left by color, and returns the biggest cluster's average position
- * + color — a solid region usually covers more of the grid than any one
+ * + color, a solid region usually covers more of the grid than any one
  * stray patch does. */
 function pickBiggestClusterSample(candidates, knownHsl){
   var filtered = knownHsl.length ? candidates.filter(function(c){
@@ -1473,7 +1473,7 @@ function pickBiggestClusterSample(candidates, knownHsl){
   // has natural shading across it (a lit lapel vs. a shadowed fold), and
   // comparing everything back to one fixed first sample fragments that
   // single physical region into several small clusters the moment the
-  // shading drifts past the tolerance from that one point — letting a
+  // shading drifts past the tolerance from that one point, letting a
   // smaller but more uniform patch (a shirt sliver, say) outnumber the
   // garment purely on a clustering technicality. Letting the reference
   // drift with the cluster's own average absorbs gradual shading while
@@ -1512,7 +1512,7 @@ function pickBiggestClusterSample(candidates, knownHsl){
  * Builds a fine grid of averaged colors across the whole photo, then
  * flood-fills "background" inward from the TOP of the frame (and the
  * upper portion of the left/right edges) using local color similarity
- * between neighboring cells — not a fixed set of guessed coordinates.
+ * between neighboring cells, not a fixed set of guessed coordinates.
  *
  * Why the top (and not all four edges): in a headshot/portrait crop the
  * bottom of the frame is almost always the subject's chest/coat, not
@@ -1520,8 +1520,8 @@ function pickBiggestClusterSample(candidates, knownHsl){
  * garment as "background" the moment it's a single solid color. The top
  * of the frame (above the head) and the upper sides are reliably
  * background in virtually any portrait framing, so growing outward from
- * there — following actual color continuity rather than an assumed
- * shape — finds the real background region regardless of how the photo
+ * there, following actual color continuity rather than an assumed
+ * shape, finds the real background region regardless of how the photo
  * is cropped, zoomed or off-center. Everything the flood fill can't
  * reach from up there is "foreground" (face, hair, coat, shirt, tie);
  * excluding the already-known skin/hair tones from that leaves the
@@ -1555,7 +1555,7 @@ function buildRegionMap(img, W, H){
     }
   }
 
-  // Pure color-continuity flood fill — deliberately NOT gated on the
+  // Pure color-continuity flood fill, deliberately NOT gated on the
   // Stage-2 skin/hair sample here. A warm/beige studio background can
   // land very close to a warm skin tone in hue+lightness, differing
   // mainly in saturation; gating the fill on "does this look like skin"
@@ -1590,7 +1590,7 @@ function buildRegionMap(img, W, H){
     // average color (not just its one immediate neighbor). A gradual
     // vignette still passes this since the average drifts slowly with
     // it, but a garment reached only through a chain of small
-    // step-by-step nudges won't — it'll have wandered far from the
+    // step-by-step nudges won't, it'll have wandered far from the
     // region's overall average long before it's actually reached.
     var avgHsl = rgbToHsl(bgSumR/bgCount, bgSumG/bgCount, bgSumB/bgCount);
     var neighbors = [[r2-1,c2], [r2+1,c2], [r2,c2-1], [r2,c2+1]];
@@ -1610,7 +1610,7 @@ function buildRegionMap(img, W, H){
  * the far-left and far-right columns are foreground (not background) for
  * several rows in a row. A head is narrower than the frame, so its rows
  * still show background at the outer edges; shoulders/a coat are wide
- * enough to reach edge-to-edge. This sidesteps color entirely — no
+ * enough to reach edge-to-edge. This sidesteps color entirely, no
  * amount of a garment happening to share a hair-like or skin-like tone
  * can fool a purely geometric "how wide is the foreground here" check,
  * which is what a color-only hair/skin exclusion was vulnerable to
@@ -1629,7 +1629,7 @@ function findShoulderLine(map){
   // The neck/chin is the narrowest point of the silhouette; shoulders
   // flare out wider than it. Find that narrowest width in the plausible
   // neck/chin band, then walk down from there to the first point the
-  // foreground has clearly started widening past it — that's the top of
+  // foreground has clearly started widening past it, that's the top of
   // the shoulder slope, not the row where it finally reaches edge-to-edge
   // (which can be well below the actual shoulder line on a tighter crop).
   var bandStart = Math.round(rows * 0.25), bandEnd = Math.round(rows * 0.65);
@@ -1651,7 +1651,7 @@ function findShoulderLine(map){
 }
 
 /** The region NOT reachable from the top/upper-sides background flood
- * fill is the subject — face, hair, coat/shirt/tie. Restricting to cells
+ * fill is the subject, face, hair, coat/shirt/tie. Restricting to cells
  * at/below the shoulder line (see findShoulderLine) keeps this to the
  * garment even when the coat happens to share a similar dark tone with
  * the hair; excluding the already-sampled skin tone on top of that
@@ -1672,7 +1672,7 @@ function initClothingSample(img, W, H){
   // Deliberately NOT excluding the Stage-2 "known skin" tone here: the
   // shoulder line above already keeps this to the torso, and the
   // Stage-2 skin sample is just one point that itself won't always be
-  // accurate — if it happens to land close to the garment's own color
+  // accurate, if it happens to land close to the garment's own color
   // (a dark coat and a mis-sampled "skin" reading can coincide), using
   // it to exclude candidates would wrongly throw out the actual coat.
   // A stray bit of neck skin below the shoulder line is a small minority
@@ -1682,13 +1682,13 @@ function initClothingSample(img, W, H){
 }
 
 /** The region the flood fill in buildRegionMap reaches from the top/upper
- * sides of the frame IS the background — grown from actual color
+ * sides of the frame IS the background, grown from actual color
  * continuity instead of guessed coordinates, so it adapts to however the
  * photo happens to be framed. Used when recolorMode is 'background'.
  * (No skin/hair filtering here: the connectivity mask has already
  * isolated the real background, and filtering it further by "does this
  * resemble skin" is exactly what let a warm-toned background get
- * mistaken for skin in some photos — see buildRegionMap above.) */
+ * mistaken for skin in some photos, see buildRegionMap above.) */
 function initBackgroundSample(img, W, H){
   var map = buildRegionMap(img, W, H);
   var bgCandidates = [];
@@ -1771,7 +1771,7 @@ function drawClothingMarker(ctx, W, H){
 
 /**
  * Apply `hex` to the user's photo by recoloring the sampled garment region
- * (see recolorRegion) and — this is the "auto-save" — immediately pushes
+ * (see recolorRegion) and, this is the "auto-save", immediately pushes
  * the result into the header photo thumbnail too, so it's applied
  * everywhere on screen the instant you click a swatch, no save step
  * needed. Download buttons then just export this live canvas.
@@ -1782,7 +1782,7 @@ function applyColorToPhoto(hex){
   state.drapeColor = hex;
 
   // The small Recolor-tool canvas (results page) and the Color Harmony
-  // section's full-size canvas show the SAME photo/crop — every color
+  // section's full-size canvas show the SAME photo/crop, every color
   // application updates both together, so they never fall out of sync.
   var canvases = [document.getElementById('drapeCanvas'), document.getElementById('harmonyCanvas')].filter(Boolean);
   if(!canvases.length) return;
@@ -1815,7 +1815,7 @@ function applyColorToPhoto(hex){
       if(primaryFraction === null) primaryFraction = matchedFraction;
 
       // Keep this clean (no marker-dot) version around so downloads and
-      // the full-size/crop view can use it — the little purple marker dot
+      // the full-size/crop view can use it, the little purple marker dot
       // is an on-screen "here's what we're detecting" indicator only, it
       // should never end up baked into an exported photo.
       state.cleanRecolorCanvases = state.cleanRecolorCanvases || {};
@@ -1833,14 +1833,13 @@ function applyColorToPhoto(hex){
 
     if(primaryFraction < 0.02){
       var spot = state.recolorMode === 'background' ? 'the background' : 'your coat/shirt';
-      showToast("That color barely matched anything — click directly on " + spot + " in the photo above, then try the color again.");
+      showToast("That color barely matched anything, click directly on " + spot + " in the photo above, then try the color again.");
     }
   });
 }
 
-/** Keeps every bit of "what are we recoloring" copy — in both the
- * results-page Recolor tool and the Color Harmony section's photo column —
- * in sync with the current mode (clothing vs background) and with whether
+/** Keeps every bit of "what are we recoloring" copy, in both the
+ * results-page Recolor tool and the Color Harmony section's photo column,  * in sync with the current mode (clothing vs background) and with whether
  * a real photo is available yet. Also keeps the mode-toggle buttons (there
  * are two independent copies, one per section) showing the same selection. */
 function updateRecolorCopy(hasPhoto){
@@ -1852,13 +1851,13 @@ function updateRecolorCopy(hasPhoto){
     : 'Click your coat/shirt in the photo above to tell us exactly what to recolor.';
   var noPhotoCaption = 'Take the quiz above to try this on your own photo.';
   var hasPhotoCaption = isBg
-    ? 'Applied instantly — your background color updates everywhere on this page.'
-    : 'Applied instantly — this updates your photo everywhere on this page.';
+    ? 'Applied instantly, your background color updates everywhere on this page.'
+    : 'Applied instantly, this updates your photo everywhere on this page.';
 
   if(heading) heading.innerHTML = isBg ? icon('image', 22) + ' Recolor The Background' : icon('tshirt', 22) + ' Recolor Your Coat / Shirt';
   if(desc) desc.textContent = isBg
-    ? 'This finds your photo’s actual background by its color and recolors just that region — not a flat overlay. Click any swatch below (or enter a hex code); it applies straight to your photo above with no extra save step, and downloads exactly as shown.'
-    : 'This finds the actual garment in your photo by its color and recolors just that region — not a flat overlay. Click any swatch below (or enter a hex code); it applies straight to your photo above with no extra save step, and downloads exactly as shown.';
+    ? 'This finds your photo’s actual background by its color and recolors just that region, not a flat overlay. Click any swatch below (or enter a hex code); it applies straight to your photo above with no extra save step, and downloads exactly as shown.'
+    : 'This finds the actual garment in your photo by its color and recolors just that region, not a flat overlay. Click any swatch below (or enter a hex code); it applies straight to your photo above with no extra save step, and downloads exactly as shown.';
 
   ['drape', 'harmony'].forEach(function(prefix){
     var caption = document.getElementById(prefix + 'Caption');
@@ -1878,7 +1877,7 @@ function updateRecolorCopy(hasPhoto){
   });
 }
 
-/** Wires the "Clothing Color / Background Color" toggle — there are
+/** Wires the "Clothing Color / Background Color" toggle, there are
  * two copies of it (results page + Harmony section) but they always act as
  * one shared switch: clicking either one changes what BOTH photos detect
  * and recolor, forces a fresh detection pass (the old sample point belonged
@@ -1899,7 +1898,7 @@ function wireRecolorMode(){
 }
 
 /** Keeps the HEX/RGB/HSL detail cards (right under your photo) in sync with
- * whatever color was just applied — updates live on every click, so those
+ * whatever color was just applied, updates live on every click, so those
  * codes always match exactly what's now showing on the picture. */
 function updateAppliedColorInfo(hex){
   var rgb = hexToRgb(hex);
@@ -1942,7 +1941,7 @@ function resampleClothingAt(rx, ry){
     drawImageCover(off.getContext('2d'), img, 0, 0, W, H);
     state.clothingSample = { x: rx, y: ry, rgb: samplePixelFromCanvas(off, rx, ry) };
     applyColorToPhoto(state.drapeColor || (state.lastResult ? SEASONS[state.lastResult.season].best[0] : '#4F46E5'));
-    showToast('Got it — now recoloring that area.');
+    showToast('Got it, now recoloring that area.');
   });
 }
 
@@ -1976,7 +1975,7 @@ function wireDrape(){
   });
 
   // Both the results-page canvas AND the Color Harmony section's canvas
-  // (same photo, same crop) get click-to-resample the same way — whichever
+  // (same photo, same crop) get click-to-resample the same way, whichever
   // one you click on, it re-detects the garment from that spot and
   // re-applies the current color to both.
   document.querySelectorAll('.drape-canvas-wrap').forEach(function(canvasWrap){
@@ -1997,8 +1996,7 @@ function wireDrape(){
 }
 
 /** Wires a "download this canvas as PNG" button. Shared by the results-page
- * Recolor tool and the Color Harmony section's full-size photo download —
- * both just export whatever canvas they're paired with. */
+ * Recolor tool and the Color Harmony section's full-size photo download,  * both just export whatever canvas they're paired with. */
 function wireDownloadButton(btnId, canvasId, suffix){
   var downloadBtn = document.getElementById(btnId);
   if(!downloadBtn) return;
@@ -2006,7 +2004,7 @@ function wireDownloadButton(btnId, canvasId, suffix){
     var canvas = document.getElementById(canvasId);
     if(!canvas) return;
     // Export the clean (no purple marker-dot) version when one's been kept
-    // for this canvas — the dot is only an on-screen "here's what we're
+    // for this canvas, the dot is only an on-screen "here's what we're
     // detecting" indicator and should never appear in a downloaded photo.
     var sourceCanvas = (state.cleanRecolorCanvases && state.cleanRecolorCanvases[canvasId]) || canvas;
     var season = state.lastResult ? SEASONS[state.lastResult.season] : null;
@@ -2021,7 +2019,7 @@ function wireDownloadButton(btnId, canvasId, suffix){
       document.body.removeChild(link);
       showToast(state.recolorMode === 'background' ? 'Photo downloaded with your recolored background!' : 'Photo downloaded with your recolored garment!');
     }catch(e){
-      showToast('Could not download this image — try a different photo.');
+      showToast('Could not download this image, try a different photo.');
     }
   });
 }
@@ -2031,9 +2029,9 @@ function wireDownloadButton(btnId, canvasId, suffix){
    Lets someone see their recolored photo bigger, optionally drag a crop
    box down to just the part they want, then download either the full
    photo or just that crop. Reuses whichever clean (no marker-dot)
-   recolored canvas applyColorToPhoto already produced — the Harmony
+   recolored canvas applyColorToPhoto already produced, the Harmony
    section's 680×800 one when available, since that's already the
-   highest-resolution version on the page — so this always matches
+   highest-resolution version on the page, so this always matches
    exactly what's shown/downloaded elsewhere, with no re-detection risk.
    ========================================================= */
 function getFullSizeCleanCanvas(){
@@ -2075,7 +2073,7 @@ function resetCropBox(){
 
 /** Crops the displayed canvas to whatever the crop box currently covers
  * (converting from its on-screen CSS pixels to the canvas's own native
- * pixel resolution, so the exported file is always full quality — never
+ * pixel resolution, so the exported file is always full quality, never
  * just a screenshot of the shrunk-down preview) and downloads it. If the
  * box hasn't been moved from covering the whole photo, this is simply a
  * full-size download. */
@@ -2123,7 +2121,7 @@ function downloadCrop(){
     document.body.removeChild(link);
     showToast(result.isFullCrop ? 'Full-size photo downloaded!' : 'Cropped photo downloaded!');
   }catch(e){
-    showToast('Could not download this image — try again.');
+    showToast('Could not download this image, try again.');
   }
 }
 
@@ -2138,7 +2136,7 @@ function downloadCrop(){
 function applyCropAsPhoto(){
   var result = getCroppedCanvas();
   if(result.isFullCrop){
-    showToast('That crop is the same as the full photo — drag the corner handles in to crop it first.');
+    showToast('That crop is the same as the full photo, drag the corner handles in to crop it first.');
     return;
   }
   var newDataUrl = result.canvas.toDataURL('image/png');
@@ -2150,7 +2148,7 @@ function applyCropAsPhoto(){
   closeCropModal();
   var currentColor = state.drapeColor || (state.lastResult ? SEASONS[state.lastResult.season].best[0] : '#4F46E5');
   applyColorToPhoto(currentColor);
-  showToast('Crop applied — try other colors any time, then download whenever you’re ready.');
+  showToast('Crop applied, try other colors any time, then download whenever you’re ready.');
 }
 
 /** Drag-to-move and drag-corner-handles-to-resize for the crop box, kept
@@ -2240,7 +2238,7 @@ function wireCropModal(){
  * pick or type any hex, saves it to that season's palette (localStorage,
  * so it survives a reload), re-renders the palette rows so it shows up
  * as a real clickable/copyable swatch, and applies it to the photo right
- * away — consistent with every other swatch's auto-apply behavior. */
+ * away, consistent with every other swatch's auto-apply behavior. */
 function wireAddColor(){
   var picker = document.getElementById('addColorPicker');
   var hexInput = document.getElementById('addColorHexInput');
@@ -2268,7 +2266,7 @@ function wireAddColor(){
     var added = addCustomColorFor(state.lastResult.season, v);
     refreshPaletteRows();
     applyColorToPhoto(v);
-    showToast(added ? ('Added ' + v + ' to Your Best Colors!') : (v + ' is already in Your Best Colors — applied it to your photo.'));
+    showToast(added ? ('Added ' + v + ' to Your Best Colors!') : (v + ' is already in Your Best Colors, applied it to your photo.'));
     hexInput.value = '';
   }
 
@@ -2280,8 +2278,7 @@ function wireAddColor(){
 
 // Exposed globally instead of self-invoking: Next.js's <Script> component
 // only fetches/executes this file's *source* once per app lifetime, but the
-// homepage (with its fresh dropzone/buttons/etc.) can mount again later —
-// e.g. the user navigates Blog -> Home via client-side routing. The
+// homepage (with its fresh dropzone/buttons/etc.) can mount again later, // e.g. the user navigates Blog -> Home via client-side routing. The
 // QuizScriptLoader component (components/QuizScriptLoader.jsx) calls this
 // via Script's onReady, which fires both on first load AND on every later
 // remount, so event listeners always get (re)attached to the DOM that is

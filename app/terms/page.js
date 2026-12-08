@@ -50,7 +50,7 @@ export default function TermsPage() {
             <h2>4. Your content</h2>
             <p>
               Photos you use with the tool are processed locally in your browser and are
-              never transmitted to us — see our <Link href="/privacy-policy">Privacy
+              never transmitted to us, see our <Link href="/privacy-policy">Privacy
               Policy</Link> for details. You are responsible for only uploading photos you
               have the right to use, and for not using the tool with photos of other
               people without their consent.
@@ -58,7 +58,7 @@ export default function TermsPage() {
 
             <h2>5. Acceptable use</h2>
             <p>
-              You agree not to misuse the site — including attempting to disrupt its
+              You agree not to misuse the site, including attempting to disrupt its
               operation, reverse engineer it for malicious purposes, or use it in any way
               that violates applicable law.
             </p>

@@ -130,6 +130,34 @@ export default function Footer() {
               loading="lazy"
             />
           </a>
+          <a
+            href="https://startupfa.me/s/color-analyzer-quiz?utm_source=coloranalyzerquiz.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://startupfa.me/badge?t=classic&theme=default"
+              alt="Color Analyzer Quiz - Featured on Startup Fame"
+              width="171"
+              height="54"
+              loading="lazy"
+            />
+          </a>
+          <a
+            href="https://huzzler.so/products/TyzkDEcHb0/coloranalyzerquiz-com?utm_source=huzzler_product_website&utm_medium=badge&utm_campaign=free_listing"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://huzzler.so/assets/images/embeddable-badges/featured.png"
+              alt="Featured on Huzzler"
+              width="159"
+              height="55"
+              loading="lazy"
+            />
+          </a>
         </div>
         <div className="footer-bottom">
           © <span id="year">{year}</span> Color Analysis. All rights reserved.

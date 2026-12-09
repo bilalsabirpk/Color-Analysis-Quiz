@@ -90,6 +90,7 @@ const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: siteConfig.name,
+  alternateName: siteConfig.alternateNames,
   url: siteConfig.url,
   logo: `${siteConfig.url}/icon.svg`,
   // Only real profile URLs (not a bare social-network homepage).
@@ -100,6 +101,7 @@ const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: siteConfig.name,
+  alternateName: siteConfig.alternateNames,
   url: siteConfig.url,
   potentialAction: {
     '@type': 'SearchAction',

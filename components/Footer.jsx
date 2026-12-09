@@ -107,28 +107,20 @@ export default function Footer() {
         <div className="footer-featured" aria-label="Featured on">
           <span className="footer-featured-label">Featured on</span>
           <a
+            className="footer-featured-text"
             href="https://findly.tools/color-analysis-quiz-1?utm_source=color-analysis-quiz-1"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://findly.tools/badges/findly-tools-badge-light.svg"
-              alt="Featured on Findly.tools"
-              width="175"
-              height="55"
-              loading="lazy"
-            />
+            Findly.tools
           </a>
-          <a href="https://fazier.com/launches/color-analysis-quiz" target="_blank" rel="noopener noreferrer">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light"
-              alt="Color Analysis Quiz on Fazier"
-              width="120"
-              height="40"
-              loading="lazy"
-            />
+          <a
+            className="footer-featured-text"
+            href="https://fazier.com/launches/color-analysis-quiz"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Fazier
           </a>
           <a
             href="https://startupfa.me/s/color-analyzer-quiz?utm_source=coloranalyzerquiz.com"

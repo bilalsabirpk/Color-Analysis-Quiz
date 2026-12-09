@@ -12,9 +12,9 @@ import Icon from '@/components/Icon';
 // the lipstick, blush and eyeshadow finders.
 
 const PATH = '/makeup-color-palettes';
-const TITLE = 'Makeup Color Palettes for All 12 Seasons (Hex Codes)';
+const TITLE = 'Makeup Color Palettes for All 12 Seasons + Free Shade Finder';
 const DESCRIPTION =
-  'Makeup color palettes for all 12 color seasons with hex codes: the best lipstick, blush and eyeshadow shades for every Spring, Summer, Autumn and Winter.';
+  'Makeup color palettes for all 12 color seasons with hex codes: lipstick, blush and eyeshadow for every season, plus a free finder that matches lipstick to you.';
 
 export const metadata = {
   title: { absolute: TITLE },

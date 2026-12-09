@@ -73,7 +73,7 @@ export default function Header() {
         <Link href="/" className="logo">
           <span className="logo-mark" aria-hidden="true"></span>
           <span>
-            Color Analysis
+            Color Analyzer Quiz
             <small>Free Color Season Analysis</small>
           </span>
         </Link>

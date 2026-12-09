@@ -12,7 +12,7 @@ export default function Footer() {
             <Link href="/" className="logo footer-logo">
               <span className="logo-mark" aria-hidden="true"></span>
               <span>
-                Color Analysis
+                Color Analyzer Quiz
                 <small className="footer-tagline">Free Color Season Analysis</small>
               </span>
             </Link>

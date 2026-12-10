@@ -85,7 +85,7 @@ export default function Header() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="logo-mark" src="/logo-mark.png" alt="" width="34" height="34" />
           <span>
-            Color Analyzer Quiz
+            Color Analysis Quiz
             <small>Free Color Season Analysis</small>
           </span>
         </Link>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BadgeImage from '@/components/BadgeImage';
 import { siteConfig, footerSocial } from '@/lib/site-config';
 import { SOCIAL_ICON_PATHS } from '@/lib/social-icons';
 
@@ -195,6 +196,16 @@ export default function Footer() {
               width="250"
               height="54"
               loading="lazy"
+            />
+          </a>
+          <a href="https://smollaunch.com" target="_blank" rel="noopener">
+            <BadgeImage
+              src="https://smollaunch.com/badges/featured.svg"
+              alt="Color Analyzer Quiz — Featured on Smol Launch"
+              width="250"
+              height="60"
+              loading="lazy"
+              fallback="Smol Launch"
             />
           </a>
         </div>

@@ -62,7 +62,7 @@
   }
   .nav-wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:1180px;margin:0 auto;}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;color:var(--ink);}
-  .logo-mark{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 180deg,#4f46e5,#7c3aed,#f97316,#22c55e,#06b6d4,#4f46e5);flex:none;}
+  .logo-mark{width:34px;height:34px;display:block;object-fit:contain;flex:none;}
   .logo small{display:block;font-size:11px;font-weight:500;color:var(--ink-soft);}
   nav.main-nav{display:flex;gap:6px;align-items:center;}
   nav.main-nav a{padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink-soft);font-weight:600;font-size:14.5px;transition:background .15s,color .15s;}

@@ -74,8 +74,8 @@ export const metadata = {
     ...(siteConfig.twitterHandle ? { site: siteConfig.twitterHandle } : {}),
   },
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
+    icon: '/icon.png',
+    shortcut: '/favicon.ico',
     apple: '/apple-icon.png',
   },
   manifest: '/manifest.webmanifest',
@@ -93,7 +93,7 @@ const organizationJsonLd = {
   name: siteConfig.name,
   alternateName: siteConfig.alternateNames,
   url: siteConfig.url,
-  logo: `${siteConfig.url}/icon.svg`,
+  logo: `${siteConfig.url}/icon-512.png`,
   // Only real profile URLs (not a bare social-network homepage).
   sameAs: socialProfiles.map((s) => s.url),
 };

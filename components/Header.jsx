@@ -82,7 +82,8 @@ export default function Header() {
     <header className="site-header">
       <div className="nav-wrap">
         <Link href="/" className="logo">
-          <span className="logo-mark" aria-hidden="true"></span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="logo-mark" src="/logo-mark.png" alt="" width="34" height="34" />
           <span>
             Color Analyzer Quiz
             <small>Free Color Season Analysis</small>

@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { TOOLS, TOOL_GROUPS } from '@/lib/tools';
+import { TOOLS } from '@/lib/tools';
 import ThemeToggle from '@/components/ThemeToggle';
-import Icon from '@/components/Icon';
 
 // Primary nav — mirrors the classic Home / Blog / About / Contact pattern.
 // The quiz sections (#quiz, #seasons, #harmony, #undertone-test) only exist on
@@ -20,6 +19,18 @@ const NAV_LINKS = [
   { href: '/about', label: 'About' },
   { href: '/faq', label: 'FAQ' },
   { href: '/contact', label: 'Contact' },
+];
+
+// Tools dropdown: photo-style cards. Each thumbnail is a set of swatches from
+// that tool's own results, so the menu needs no image downloads.
+const MENU_CARDS = [
+  { href: '/#quiz', title: 'Color Analysis', sub: 'Your season and palette', bg: '#fdf2f8', swatches: ['#E8A87C', '#C38D9E', '#41B3A3', '#85A1C1', '#E27D60', '#8E6C88'] },
+  { href: '/skin-tone-analyzer', title: 'Skin Tone Analyzer', sub: 'Depth and undertone', bg: '#fff7ed', swatches: ['#F3D7C2', '#E6BC98', '#C99369', '#A0693F', '#6F4529', '#3E2418'] },
+  { href: '/undertone-test', title: 'Undertone Test', sub: 'Warm, cool or neutral', bg: '#f0f9ff', swatches: ['#E9B872', '#D98E54', '#C8A2C8', '#7B9ACC', '#B9B5A8', '#8A8F7A'] },
+  { href: '/lipstick-color-finder', title: 'Lipstick Finder', sub: 'Nude to bold shades', bg: '#fff1f2', swatches: ['#D9967E', '#E2725B', '#D87093', '#B03A5B', '#9B2335', '#C21E3A'] },
+  { href: '/hair-color-finder', title: 'Hair Color Finder', sub: 'Shades for your skin', bg: '#fefce8', swatches: ['#E5C07B', '#C9934E', '#8B4A2B', '#8C8279', '#4A2E1F', '#1F1A17'] },
+  { href: '/foundation-undertone-finder', title: 'Foundation Finder', sub: 'Match undertone and depth', bg: '#faf5ff', swatches: ['#F5DCC8', '#EBC7A6', '#D9A982', '#BE8A62', '#8F5E3C', '#5C3A24'] },
+  { href: '/contrast-test', title: 'Contrast Test', sub: 'Low, medium or high', bg: '#f8fafc', swatches: ['#F8F5F0', '#D8C3A5', '#A39E93', '#6E5A4B', '#3A2E28', '#111111'] },
 ];
 
 export default function Header() {
@@ -102,38 +113,30 @@ export default function Header() {
                 <path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
-            <div className="nav-tools-menu" id="toolsMenu" hidden={!toolsOpen}>
-              {TOOLS.filter((t) => t.featured).map((t) => (
-                <Link key={t.href} href={t.href} className="nt-featured" onClick={closeAll}>
-                  <span className="nt-icon" aria-hidden="true"><Icon name={t.icon} size={20} /></span>
-                  <span className="nt-text">
-                    <strong>
-                      {t.title} <span className="nt-new">New</span>
-                    </strong>
-                    <small>{t.short}</small>
-                  </span>
+            <div className="nav-tools-menu nav-mega" id="toolsMenu" hidden={!toolsOpen}>
+              <ul className="nm-cards">
+                {MENU_CARDS.map((c) => (
+                  <li key={c.href}>
+                    <Link href={c.href} className="nm-card" onClick={closeAll}>
+                      <span className="nm-thumb" style={{ background: c.bg }} aria-hidden="true">
+                        {c.swatches.map((hex) => (
+                          <span key={hex} style={{ background: hex }} />
+                        ))}
+                      </span>
+                      <span className="nm-title">{c.title}</span>
+                      <span className="nm-sub">{c.sub}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="nm-foot">
+                <Link href="/#quiz" className="btn btn-primary btn-sm nm-cta" onClick={closeAll}>
+                  Find my color season
                 </Link>
-              ))}
-              {TOOL_GROUPS.map((g) => (
-                <div key={g.key} className="nt-group">
-                  <p className="nt-group-label" id={`nt-${g.key}`}>{g.label}</p>
-                  <ul aria-labelledby={`nt-${g.key}`}>
-                    {TOOLS.filter((t) => t.group === g.key && !t.featured).map((t) => (
-                      <li key={t.href}>
-                        <Link href={t.href} onClick={closeAll}>
-                          <span className="nt-icon" aria-hidden="true"><Icon name={t.icon} size={20} /></span>
-                          <span className="nt-text">
-                            <strong>{t.title}</strong>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              <Link href="/tools" className="nt-all" onClick={closeAll}>
-                See all {TOOLS.filter((t) => t.href !== '/embed-widget').length} free tools →
-              </Link>
+                <Link href="/tools" className="nm-all" onClick={closeAll}>
+                  See all {TOOLS.filter((t) => t.href !== '/embed-widget').length} free tools →
+                </Link>
+              </div>
             </div>
           </div>
           {NAV_LINKS.slice(1).map((link) => (

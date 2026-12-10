@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';
 import { TOOLS, TOOL_GROUPS } from '@/lib/tools';
 import Icon from '@/components/Icon';
+import ToolsDirectory from '@/components/ToolsDirectory';
 
 // /tools: every free tool on one page, grouped the same way as the header
 // "Tools" menu. Reads lib/tools.js, so a new tool shows up here automatically.
@@ -17,6 +18,8 @@ export const metadata = {
   openGraph: { ...OG_DEFAULTS, url: '/tools', title: TITLE, description: DESCRIPTION },
 };
 
+const GROUP_ICON = { season: 'flower', skin: 'face', makeup: 'lipstick', style: 'palette' };
+
 const GROUP_INTRO = {
   season: 'Start here: find your color season and contrast level.',
   skin: 'Check your undertone, skin tone, foundation, concealer and jewelry metal.',
@@ -26,6 +29,17 @@ const GROUP_INTRO = {
 
 const publicTools = TOOLS.filter((t) => t.href !== '/embed-widget');
 const embed = TOOLS.find((t) => t.href === '/embed-widget');
+const startHere = publicTools.find((t) => t.href === '/#quiz');
+const groups = TOOL_GROUPS.map((g) => ({
+  key: g.key,
+  label: g.label,
+  icon: GROUP_ICON[g.key],
+  intro: GROUP_INTRO[g.key],
+  tools: publicTools
+    .filter((t) => t.group === g.key)
+    .map(({ href, title, short, icon }) => ({ href, title, short, icon })),
+})).filter((g) => g.tools.length);
+const HERO_ICONS = ['camera', 'face', 'target', 'lipstick', 'palettes', 'eye', 'hair', 'ring', 'tshirt'];
 
 export default function ToolsPage() {
   const url = `${siteConfig.url}/tools`;
@@ -63,47 +77,52 @@ export default function ToolsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <main id="main">
-        <section className="page-hero">
-          <div className="container">
-            <nav aria-label="Breadcrumb" className="breadcrumb-nav">
-              <Link href="/">Home</Link> / <span aria-current="page">Tools</span>
-            </nav>
-            <span className="eyebrow"><Icon name="toolbox" size={16} /> {publicTools.length} free tools</span>
-            <h1>
-              Free Color Analysis Tools: <span className="grad-text">All in One Place</span>
-            </h1>
-            <p className="lead">
-              Every tool runs in your browser, free and without sign-up. Photos stay on your
-              device. Not sure where to start? Find your season first, then use the other tools
-              to pick makeup, clothes and hair colors that match it.
-            </p>
+        <section className="page-hero td-hero">
+          <div className="container td-hero-grid">
+            <div>
+              <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+                <Link href="/">Home</Link> / <span aria-current="page">Tools</span>
+              </nav>
+              <p className="td-kicker">Tool directory</p>
+              <h1>
+                Free Color Analysis Tools: <span className="grad-text">All in One Place</span>
+              </h1>
+              <p className="lead">
+                Every tool runs in your browser, free and without sign-up. Photos stay on your
+                device. Not sure where to start? Find your season first, then use the other tools
+                to pick makeup, clothes and hair colors that match it.
+              </p>
+              <dl className="td-stats">
+                <div><dt>{publicTools.length}</dt><dd>Tools</dd></div>
+                <div><dt>{groups.length}</dt><dd>Categories</dd></div>
+                <div><dt>Free</dt><dd>No sign-up</dd></div>
+                <div><dt>Private</dt><dd>Photos stay on your device</dd></div>
+              </dl>
+            </div>
+            <div className="td-hero-art" aria-hidden="true">
+              {HERO_ICONS.map((n) => (
+                <span key={n}><Icon name={n} size={30} /></span>
+              ))}
+            </div>
           </div>
         </section>
 
-        {TOOL_GROUPS.map((g, gi) => {
-          const list = publicTools.filter((t) => t.group === g.key);
-          if (!list.length) return null;
-          return (
-            <section key={g.key} className={gi % 2 ? '' : 'alt-bg'} aria-labelledby={`tg-${g.key}`}>
-              <div className="container">
-                <div className="section-head">
-                  <h2 id={`tg-${g.key}`}>{g.label}</h2>
-                  <p>{GROUP_INTRO[g.key]}</p>
-                </div>
-                <div className="tools-grid">
-                  {list.map((t) => (
-                    <Link key={t.href} href={t.href} className="tool-card">
-                      <span className="tool-icon" aria-hidden="true"><Icon name={t.icon} size={26} /></span>
-                      <h3>{t.title}</h3>
-                      <p>{t.short}</p>
-                      <span className="tool-go" aria-hidden="true">Open tool →</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </section>
-          );
-        })}
+        <section className="td-body" aria-label="All tools">
+          <div className="container">
+            {startHere && (
+              <Link href={startHere.href} className="td-start">
+                <span className="td-start-icon" aria-hidden="true"><Icon name={startHere.icon} size={22} /></span>
+                <span className="td-start-text">
+                  <small>Start here</small>
+                  <strong>{startHere.title}</strong>
+                  <span>{startHere.short} Your season unlocks matching results in every other tool.</span>
+                </span>
+                <span className="td-start-go">Open →</span>
+              </Link>
+            )}
+            <ToolsDirectory groups={groups} />
+          </div>
+        </section>
 
         <section aria-labelledby="tg-more">
           <div className="container">

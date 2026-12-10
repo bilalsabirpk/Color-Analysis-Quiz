@@ -1,4 +1,5 @@
 import Script from 'next/script';
+import '@fontsource-variable/inter';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';

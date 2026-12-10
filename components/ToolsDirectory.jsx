@@ -122,7 +122,7 @@ export default function ToolsDirectory({ groups }) {
                       <span className="td-card-foot">
                         <span className={`td-tag${t.photo ? ' is-photo' : ''}`}>
                           <Icon name={t.photo ? 'camera' : 'check-circle'} size={14} />
-                          {t.photo ? 'Uses a photo' : 'No photo needed'}
+                          {t.photo ? 'Needs a selfie' : 'No photo needed'}
                         </span>
                         <span className="td-open">Open tool <span aria-hidden="true">→</span></span>
                       </span>

@@ -17,7 +17,7 @@ export default function ToolsDirectory({ groups }) {
         .map((g) => ({
           ...g,
           tools: q
-            ? g.tools.filter((t) => `${t.title} ${t.short} ${g.label}`.toLowerCase().includes(q))
+            ? g.tools.filter((t) => `${t.title} ${t.short} ${t.words || ''}`.toLowerCase().includes(q))
             : g.tools,
         }))
         .filter((g) => g.tools.length),
@@ -72,7 +72,7 @@ export default function ToolsDirectory({ groups }) {
           <input
             id="tool-search"
             type="search"
-            placeholder="Search tools, e.g. lipstick, undertone, hair"
+            placeholder="Search: lipstick, hair, makeup…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
@@ -96,34 +96,43 @@ export default function ToolsDirectory({ groups }) {
           </div>
         )}
 
-        {shown.map((g) => (
-          <section key={g.key} id={`tg-${g.key}`} className="td-group" aria-labelledby={`tgh-${g.key}`}>
-            <div className="td-group-head">
-              <span className="td-group-icon" aria-hidden="true"><Icon name={g.icon} size={24} /></span>
-              <div>
-                <h2 id={`tgh-${g.key}`}>{g.label}</h2>
-                <p>{g.intro}</p>
+        {shown.map((g) => {
+          const step = groups.findIndex((x) => x.key === g.key) + 1;
+          return (
+            <section key={g.key} id={`tg-${g.key}`} className={`td-group td-c-${g.key}`} aria-labelledby={`tgh-${g.key}`}>
+              <div className="td-group-head">
+                <span className="td-group-icon" aria-hidden="true"><Icon name={g.icon} size={24} /></span>
+                <div>
+                  <p className="td-step">Step {step}</p>
+                  <h2 id={`tgh-${g.key}`}>{g.label}</h2>
+                  <p>{g.intro}</p>
+                </div>
               </div>
-              <span className="td-count td-count-lg" aria-label={`${g.tools.length} tools`}>{g.tools.length}</span>
-            </div>
-            <ul className="td-list">
-              {g.tools.map((t) => (
-                <li key={t.href}>
-                  <Link href={t.href} className="td-row">
-                    <span className="td-row-icon" aria-hidden="true"><Icon name={t.icon} size={19} /></span>
-                    <span className="td-row-text">
-                      <strong>{t.title}</strong>
-                      <small>{t.short}</small>
-                    </span>
-                    <svg className="td-chev" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-                      <path d="M7.5 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+              <ul className="td-cards">
+                {g.tools.map((t) => (
+                  <li key={t.href}>
+                    <Link href={t.href} className="td-card">
+                      <span className="td-card-top">
+                        <span className="td-card-icon" aria-hidden="true"><Icon name={t.icon} size={22} /></span>
+                        <span className="td-card-text">
+                          <strong>{t.title}</strong>
+                          <small>{t.short}</small>
+                        </span>
+                      </span>
+                      <span className="td-card-foot">
+                        <span className={`td-tag${t.photo ? ' is-photo' : ''}`}>
+                          <Icon name={t.photo ? 'camera' : 'check-circle'} size={14} />
+                          {t.photo ? 'Uses a photo' : 'No photo needed'}
+                        </span>
+                        <span className="td-open">Open tool <span aria-hidden="true">→</span></span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

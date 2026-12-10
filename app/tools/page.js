@@ -27,6 +27,27 @@ const GROUP_INTRO = {
   style: 'Clothing colors, hijab, hair color and color combinations.',
 };
 
+const SEARCH_WORDS = {
+  '/#quiz': 'selfie photo picture season palette color analysis',
+  '/what-season-am-i': 'season quiz questions no photo',
+  '/contrast-test': 'contrast clothes outfit',
+  '/seasonal-color-palettes': 'season palette hex colors',
+  '/skin-tone-analyzer': 'skin tone complexion photo selfie',
+  '/undertone-test': 'undertone warm cool neutral olive veins',
+  '/foundation-undertone-finder': 'makeup foundation base shade',
+  '/concealer-shade-finder': 'makeup concealer corrector',
+  '/gold-or-silver-jewelry-test': 'jewelry jewellery gold silver metal',
+  '/lipstick-color-finder': 'makeup lipstick lips lip',
+  '/blush-color-finder': 'makeup blush cheeks',
+  '/eyeshadow-color-finder': 'makeup eyeshadow eyes eyeliner',
+  '/does-this-color-suit-me': 'clothes outfit dress check color',
+  '/hijab-color-finder': 'hijab scarf clothes outfit',
+  '/hair-color-finder': 'hair dye highlights',
+  '/color-palette-generator': 'palette generator hex colors design',
+  '/color-harmony-generator': 'harmony color combinations matching colors',
+};
+const PHOTO_TOOLS = new Set(['/#quiz', '/skin-tone-analyzer']);
+
 const publicTools = TOOLS.filter((t) => t.href !== '/embed-widget');
 const embed = TOOLS.find((t) => t.href === '/embed-widget');
 const startHere = publicTools.find((t) => t.href === '/#quiz');
@@ -37,7 +58,7 @@ const groups = TOOL_GROUPS.map((g) => ({
   intro: GROUP_INTRO[g.key],
   tools: publicTools
     .filter((t) => t.group === g.key)
-    .map(({ href, title, short, icon }) => ({ href, title, short, icon })),
+    .map(({ href, title, short, icon }) => ({ href, title, short, icon, words: SEARCH_WORDS[href] || '', photo: PHOTO_TOOLS.has(href) })),
 })).filter((g) => g.tools.length);
 const HERO_ICONS = ['camera', 'face', 'target', 'lipstick', 'palettes', 'eye', 'hair', 'ring', 'tshirt'];
 

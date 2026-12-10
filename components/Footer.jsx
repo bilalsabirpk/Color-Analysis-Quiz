@@ -4,7 +4,7 @@ import { siteConfig, footerSocial } from '@/lib/site-config';
 import { SOCIAL_ICON_PATHS } from '@/lib/social-icons';
 
 const ASK_PROMPT =
-  'Tell me about Color Analyzer Quiz (https://coloranalyzerquiz.com). What does it do, which free color analysis tools does it offer, and how can it help me find my color season, undertone and the clothing, makeup and hair colors that suit me?';
+  'Tell me about Color Analysis Quiz (https://coloranalyzerquiz.com). What does it do, which free color analysis tools does it offer, and how can it help me find my color season, undertone and the clothing, makeup and hair colors that suit me?';
 const ASK_LINKS = [
   { name: 'ChatGPT', domain: 'chatgpt.com', href: 'https://chatgpt.com/?q=' },
   { name: 'Claude', domain: 'claude.ai', href: 'https://claude.ai/new?q=' },
@@ -24,7 +24,7 @@ export default function Footer() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="logo-mark" src="/logo-mark.png" alt="" width="34" height="34" />
               <span>
-                Color Analyzer Quiz
+                Color Analysis Quiz
                 <small className="footer-tagline">Free Color Season Analysis</small>
               </span>
             </Link>
@@ -169,7 +169,7 @@ export default function Footer() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="https://startupfa.me/badge?t=classic&theme=default"
-              alt="Color Analyzer Quiz - Featured on Startup Fame"
+              alt="Color Analysis Quiz - Featured on Startup Fame"
               width="171"
               height="54"
               loading="lazy"
@@ -202,7 +202,7 @@ export default function Footer() {
           <a href="https://smollaunch.com" target="_blank" rel="noopener">
             <BadgeImage
               src="https://smollaunch.com/badges/featured.svg"
-              alt="Color Analyzer Quiz — Featured on Smol Launch"
+              alt="Color Analysis Quiz — Featured on Smol Launch"
               width="250"
               height="60"
               loading="lazy"
@@ -211,7 +211,7 @@ export default function Footer() {
           </a>
         </div>
         <div className="footer-bottom">
-          © <span id="year">{year}</span> Color Analysis. All rights reserved.
+          © <span id="year">{year}</span> {siteConfig.name}. All rights reserved.
         </div>
       </div>
     </footer>

@@ -2093,3 +2093,8 @@ a.td-card:hover .td-open{background:var(--td-accent);color:#fff;}
 :root[data-theme="dark"] .td-c-style{--td-accent:#2dd4bf;}
 :root[data-theme="dark"] .td-tag,:root[data-theme="dark"] .td-tag.is-photo{background:none;color:#94a3b8;}
 :root[data-theme="dark"] a.td-card:hover .td-open{color:#0f172a;}
+
+/* Keep the brand name on one line on small phones */
+.logo > span{white-space:nowrap;}
+@media (max-width:420px){.logo{font-size:16px;gap:8px;}.logo .logo-mark{width:30px;height:30px;}.logo small{font-size:10px;}}
+@media (max-width:340px){.logo small{display:none;}}

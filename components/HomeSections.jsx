@@ -136,7 +136,7 @@ export function ColorAnalysisGuide() {
               <strong>contrast</strong> between skin, hair and eyes.
             </p>
             <p>
-              Color Analyzer Quiz, our free color analysis quiz, runs this personal color analysis from a single
+              Our free Color Analysis Quiz runs this personal color analysis from a single
               photo: it samples real colors from your skin, eyes and hair, then builds your
               color palette. Prefer more detail? The 12 and 16 season color analysis systems
               split each of the four color seasons into sub-seasons, and your four-season

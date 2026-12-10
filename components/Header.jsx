@@ -95,7 +95,7 @@ export default function Header() {
           aria-label="Primary"
           ref={navRef}
         >
-          {NAV_LINKS.slice(0, 1).map((link) => (
+          {NAV_LINKS.map((link) => (
             <Link key={link.href} href={link.href} onClick={closeAll}>
               {link.label}
             </Link>
@@ -140,11 +140,6 @@ export default function Header() {
               </div>
             </div>
           </div>
-          {NAV_LINKS.slice(1).map((link) => (
-            <Link key={link.href} href={link.href} onClick={closeAll}>
-              {link.label}
-            </Link>
-          ))}
         </nav>
         <div className="nav-actions">
           <ThemeToggle />

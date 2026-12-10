@@ -21,7 +21,8 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <Link href="/" className="logo footer-logo">
-              <span className="logo-mark" aria-hidden="true"></span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="logo-mark" src="/logo-mark.png" alt="" width="34" height="34" />
               <span>
                 Color Analyzer Quiz
                 <small className="footer-tagline">Free Color Season Analysis</small>

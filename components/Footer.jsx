@@ -150,6 +150,16 @@ export default function Footer() {
               loading="lazy"
             />
           </a>
+          <a href="https://openhunts.com" target="_blank" rel="noopener noreferrer" title="OpenHunts Club">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://cdn.openhunts.com/badges/club.webp"
+              alt="OpenHunts Club Member"
+              width="250"
+              height="54"
+              loading="lazy"
+            />
+          </a>
         </div>
         <div className="footer-bottom">
           © <span id="year">{year}</span> Color Analysis. All rights reserved.

@@ -2,6 +2,16 @@ import Link from 'next/link';
 import { siteConfig, footerSocial } from '@/lib/site-config';
 import { SOCIAL_ICON_PATHS } from '@/lib/social-icons';
 
+const ASK_PROMPT =
+  'Tell me about Color Analyzer Quiz (https://coloranalyzerquiz.com). What does it do, which free color analysis tools does it offer, and how can it help me find my color season, undertone and the clothing, makeup and hair colors that suit me?';
+const ASK_LINKS = [
+  { name: 'ChatGPT', domain: 'chatgpt.com', href: 'https://chatgpt.com/?q=' },
+  { name: 'Claude', domain: 'claude.ai', href: 'https://claude.ai/new?q=' },
+  { name: 'Google AI', domain: 'gemini.google.com', href: 'https://www.google.com/search?udm=50&q=' },
+  { name: 'Perplexity', domain: 'perplexity.ai', href: 'https://www.perplexity.ai/search/new?q=' },
+  { name: 'Grok', domain: 'grok.com', href: 'https://grok.com/?q=' },
+];
+
 export default function Footer() {
   const year = new Date().getFullYear();
   return (
@@ -41,6 +51,33 @@ export default function Footer() {
                 ))}
               </ul>
             )}
+
+            <div className="footer-ask">
+              <p className="footer-ask-heading">Ask AI about {siteConfig.name}</p>
+              <ul className="footer-ask-list">
+                {ASK_LINKS.map((l) => (
+                  <li key={l.name}>
+                    <a
+                      href={l.href + encodeURIComponent(ASK_PROMPT)}
+                      target="_blank"
+                      rel="nofollow noopener noreferrer"
+                      aria-label={`Ask ${l.name} about ${siteConfig.name} (opens in a new tab)`}
+                      title={`Ask ${l.name}`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`https://www.google.com/s2/favicons?domain=${l.domain}&sz=64`}
+                        alt=""
+                        width="22"
+                        height="22"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <Link
               className="footer-feedback"

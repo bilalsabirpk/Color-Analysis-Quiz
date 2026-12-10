@@ -555,6 +555,16 @@
   .footer-social a:hover{background:var(--grad);color:#fff;border-color:transparent;transform:translateY(-2px);}
   .footer-social a:active{transform:translateY(0);}
   .footer-social a:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  .footer-ask{margin-top:20px;}
+  .footer-ask-heading{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;}
+  .footer-ask-list{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;}
+  .footer-ask-list li{margin:0;}
+  .footer-ask-list a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background .15s ease,transform .15s ease;}
+  .footer-ask-list img{width:22px;height:22px;display:block;border-radius:6px;filter:grayscale(1) brightness(1.35);opacity:.85;transition:filter .15s ease,opacity .15s ease;}
+  .footer-ask-list a:hover{background:rgba(255,255,255,.14);transform:translateY(-2px);}
+  .footer-ask-list a:hover img{filter:none;opacity:1;}
+  .footer-ask-list a:active{transform:translateY(0);}
+  .footer-ask-list a:focus-visible{outline:3px solid #fff;outline-offset:2px;}
   .footer-feedback{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:13.5px;color:#cbd5e1;text-decoration:none;}
   .footer-feedback svg{flex-shrink:0;}
   .footer-feedback:hover{color:#fff;text-decoration:underline;text-underline-offset:3px;}

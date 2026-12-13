@@ -2054,36 +2054,45 @@ function composeStudio(img, W, H){
   var matched = 1;
 
   if(state.drapeColor && state.clothingSample){
-    var rec = makeCanvas(W, H);
-    var rctx = rec.getContext('2d', { willReadFrequently: true });
-    rctx.drawImage(base, 0, 0);
-    var avoid = [];
-    if(state.samples && state.samples.skin) avoid.push({ rgb: state.samples.skin.rgb, ratio: 1 });
-    // hair only when it is clearly closer than the outfit (long hair on the shoulders)
-    if(state.samples && state.samples.hair) avoid.push({ rgb: state.samples.hair.rgb, ratio: 0.6 });
-    matched = recolorRegion(rec, state.clothingSample.rgb, state.drapeColor, { lumGate: true, avoid: avoid, loose: !!mask, smooth: true });
-    // where the recolor may apply: the person (if known) and below the neck
+    // where the outfit color may go: the person (if known) and below the chin
     var area = makeCanvas(W, H);
-    var actx = area.getContext('2d');
+    var actx = area.getContext('2d', { willReadFrequently: true });
     if(mask) actx.drawImage(mask, 0, 0, W, H); else { actx.fillStyle = '#fff'; actx.fillRect(0, 0, W, H); }
     var head = (mask && state.seg && state.seg.head) ? state.seg.head : null;
     var neck = head ? head.chin : state.shoulderY;
     var sy = clamp(neck == null ? 0.55 : neck, 0.2, 0.92) * H;
-    // protect the face: nothing above the chin, across the width of the head
     var hx0 = head ? Math.max(0, (head.left - 0.04) * W) : 0;
     var hx1 = head ? Math.min(W, (head.right + 0.04) * W) : W;
     actx.globalCompositeOperation = 'destination-out';
-    var fade = actx.createLinearGradient(0, sy - H*0.03, 0, sy + H*0.03);
-    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
-    actx.fillStyle = '#000'; actx.fillRect(hx0, 0, hx1 - hx0, Math.max(0, sy - H*0.03));
-    actx.fillStyle = fade; actx.fillRect(hx0, sy - H*0.03, hx1 - hx0, H*0.06);
-    if(!head){
-      // without a cutout, also keep the top part of the frame (hair/background) untouched
-      actx.fillStyle = '#000'; actx.fillRect(0, 0, W, Math.max(0, sy - H*0.12));
+    if(head){
+      // protect the head with a soft oval that ends just under the chin, so
+      // the shoulders beside the face can still change color
+      var hw = hx1 - hx0, cx = (hx0 + hx1) / 2, rx = hw * 0.6;
+      var ry = hw * 0.85, cy = sy + hw * 0.08 - ry;
+      actx.save();
+      actx.translate(cx, cy);
+      actx.scale(1, ry / rx);
+      var rg = actx.createRadialGradient(0, 0, rx * 0.86, 0, 0, rx);
+      rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      actx.fillStyle = rg;
+      actx.beginPath(); actx.arc(0, 0, rx, 0, Math.PI * 2); actx.fill();
+      actx.restore();
+      // everything above the middle of the head, and the neck below the chin
+      actx.fillStyle = '#000'; actx.fillRect(cx - rx, 0, rx * 2, Math.max(0, cy));
+      var nw = hw * 0.5;
+      var ng = actx.createLinearGradient(0, sy, 0, sy + hw * 0.3);
+      ng.addColorStop(0, 'rgba(0,0,0,1)'); ng.addColorStop(1, 'rgba(0,0,0,0)');
+      actx.fillStyle = ng; actx.fillRect(cx - nw / 2, sy - 2, nw, hw * 0.3);
+    } else {
+      var fade = actx.createLinearGradient(0, sy - H*0.03, 0, sy + H*0.03);
+      fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+      actx.fillStyle = '#000'; actx.fillRect(0, 0, W, Math.max(0, sy - H*0.03));
+      actx.fillStyle = fade; actx.fillRect(0, sy - H*0.03, W, H*0.06);
     }
-    actx.globalCompositeOperation = 'source-in';
-    actx.drawImage(rec, 0, 0);
-    bctx.drawImage(area, 0, 0);
+    var ad = actx.getImageData(0, 0, W, H).data;
+    var allowed = new Float32Array(W * H);
+    for(var ai = 0; ai < allowed.length; ai++) allowed[ai] = ad[ai*4 + 3] / 255;
+    matched = recolorGarment(base, allowed, state.clothingSample, state.drapeColor);
   }
 
   if(!state.bg) return { canvas: base, matched: matched };
@@ -2106,6 +2115,127 @@ function composeStudio(img, W, H){
     recolorRegion(base, state.bgSample.rgb, state.bg.hex);
   }
   return { canvas: base, matched: matched };
+}
+
+/* ---------- outfit recolor: find the whole garment, then paint it ---------- */
+function rgbToLab(r, g, b){
+  function lin(c){ c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var R = lin(r), G = lin(g), B = lin(b);
+  var X = (R*0.4124 + G*0.3576 + B*0.1805) / 0.95047;
+  var Y = (R*0.2126 + G*0.7152 + B*0.0722);
+  var Z = (R*0.0193 + G*0.1192 + B*0.9505) / 1.08883;
+  function f(t){ return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16/116; }
+  var fx = f(X), fy = f(Y), fz = f(Z);
+  return [116*fy - 16, 500*(fx - fy), 200*(fy - fz)];
+}
+
+/** Finds the garment as one connected region grown from the tapped/auto
+ * point (color-similar, inside the allowed area), fills its small holes
+ * (folds, shadows, texture), then paints it so its average color is exactly
+ * the chosen color while keeping the folds' light and shadow. */
+function recolorGarment(canvas, allowed, sample, targetHex){
+  var W = canvas.width, H = canvas.height, N = W * H;
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var imgData = ctx.getImageData(0, 0, W, H), data = imgData.data;
+
+  // smoothed color channels, so fabric texture does not break the region
+  var rC = new Float32Array(N), gC = new Float32Array(N), bC = new Float32Array(N);
+  for(var i = 0; i < N; i++){ rC[i] = data[i*4]; gC[i] = data[i*4+1]; bC[i] = data[i*4+2]; }
+  var r2 = Math.max(1, Math.round(W / 160));
+  rC = boxBlur(rC, W, H, r2); gC = boxBlur(gC, W, H, r2); bC = boxBlur(bC, W, H, r2);
+
+  function idxAt(fx, fy){ return clamp(Math.round(fy * (H - 1)), 0, H - 1) * W + clamp(Math.round(fx * (W - 1)), 0, W - 1); }
+  var labs = new Array(N);
+  for(var li = 0; li < N; li++){ if(allowed[li] > 0.5) labs[li] = rgbToLab(rC[li], gC[li], bC[li]); }
+  var skinLab0 = (state.samples && state.samples.skin) ? rgbToLab(state.samples.skin.rgb[0], state.samples.skin.rgb[1], state.samples.skin.rgb[2]) : null;
+  var seeds = [], seedLab = null;
+  if(sample.tapped){
+    // the person tapped the garment: grow from exactly there
+    for(var t = 0; t < 40 && seeds.length === 0; t++){
+      var k = idxAt(sample.x, Math.min(0.99, sample.y + t * 0.01));
+      if(allowed[k] > 0.5) seeds.push(k);
+    }
+    if(seeds.length) seedLab = labs[seeds[0]];
+  } else {
+    // otherwise: the garment is the most common color below the chin,
+    // ignoring a white/light shirt and anything skin-colored
+    var bins = {}, best = null, bestN = 0;
+    for(var bi = 0; bi < N; bi++){
+      var L0 = labs[bi];
+      if(!L0) continue;
+      var chroma = Math.sqrt(L0[1]*L0[1] + L0[2]*L0[2]);
+      if(L0[0] > 78 && chroma < 14) continue;
+      if(skinLab0){ var dsk = Math.sqrt(Math.pow(L0[0]-skinLab0[0],2)*0.3 + Math.pow(L0[1]-skinLab0[1],2) + Math.pow(L0[2]-skinLab0[2],2)); if(dsk < 12) continue; }
+      var key = Math.round(L0[0]/12) + ',' + Math.round(L0[1]/12) + ',' + Math.round(L0[2]/12);
+      var e = bins[key] || (bins[key] = { n: 0, list: [] });
+      e.n++; if(e.list.length < 4000) e.list.push(bi);
+      if(e.n > bestN){ bestN = e.n; best = e; }
+    }
+    if(best && bestN > N * 0.01){
+      seeds = best.list;
+      var sl = [0,0,0];
+      seeds.forEach(function(ix){ sl[0] += labs[ix][0]; sl[1] += labs[ix][1]; sl[2] += labs[ix][2]; });
+      seedLab = [sl[0]/seeds.length, sl[1]/seeds.length, sl[2]/seeds.length];
+    }
+  }
+  if(!seeds.length || !seedLab) return 0;
+
+  var skinLab = skinLab0;
+  function dist(L1, L2){
+    var dL = L1[0] - L2[0], da = L1[1] - L2[1], db = L1[2] - L2[2];
+    return Math.sqrt(da*da + db*db + 0.3*dL*dL);
+  }
+  var cand = new Uint8Array(N);
+  for(var j = 0; j < N; j++){
+    if(allowed[j] < 0.5) continue;
+    var lab = labs[j];
+    var d = dist(lab, seedLab);
+    if(d > 30 || Math.abs(lab[0] - seedLab[0]) > 38) continue;
+    if(skinLab && dist(lab, skinLab) < d * 0.8) continue;
+    cand[j] = 1;
+  }
+  // grow one connected region from the seeds
+  var region = new Float32Array(N), stack = [];
+  seeds.forEach(function(sd){ if(cand[sd]){ region[sd] = 1; stack.push(sd); } });
+  while(stack.length){
+    var p = stack.pop(), px = p % W, py = (p - px) / W;
+    if(px > 0 && cand[p-1] && !region[p-1]){ region[p-1] = 1; stack.push(p-1); }
+    if(px < W-1 && cand[p+1] && !region[p+1]){ region[p+1] = 1; stack.push(p+1); }
+    if(py > 0 && cand[p-W] && !region[p-W]){ region[p-W] = 1; stack.push(p-W); }
+    if(py < H-1 && cand[p+W] && !region[p+W]){ region[p+W] = 1; stack.push(p+W); }
+  }
+  // close small holes, keep edges soft, stay inside the allowed area
+  var closed = boxBlur(region, W, H, Math.max(3, Math.round(W / 55)));
+  var m = new Float32Array(N), count = 0, sumL = 0;
+  for(var q = 0; q < N; q++){
+    var v = Math.max(region[q], clamp((closed[q] - 0.35) / 0.25, 0, 1));
+    // filled holes only count when the pixel could be the same fabric in
+    // shadow; a white shirt or a patterned tie inside the coat stays as is
+    if(!region[q] && v > 0 && labs[q]){
+      var dq = dist(labs[q], seedLab);
+      if(dq > 42 || Math.abs(labs[q][0] - seedLab[0]) > 45) v = 0;
+    }
+    v *= allowed[q];
+    m[q] = v;
+    if(v > 0.5){ count++; sumL += rgbToHsl(data[q*4], data[q*4+1], data[q*4+2]).l; }
+  }
+  if(!count) return 0;
+  var meanL = sumL / count;
+  var tRgb = hexToRgb(targetHex), tHsl = rgbToHsl(tRgb[0], tRgb[1], tRgb[2]);
+  for(var z = 0; z < N; z++){
+    var a = m[z];
+    if(a <= 0.01) continue;
+    var o = z * 4, rr = data[o], gg = data[o+1], bb = data[o+2];
+    var L = rgbToHsl(rr, gg, bb).l;
+    // the average comes out exactly at the chosen color; folds keep their shading
+    var nl = clamp(tHsl.l + (L - meanL) * 0.55, 2, 98);
+    var nr = hslToRgb(tHsl.h, tHsl.s, nl);
+    data[o]   = Math.round(rr + (nr[0] - rr) * a);
+    data[o+1] = Math.round(gg + (nr[1] - gg) * a);
+    data[o+2] = Math.round(bb + (nr[2] - bb) * a);
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return count / N;
 }
 
 function renderStudio(){
@@ -2354,7 +2484,7 @@ function resampleClothingAt(rx, ry){
     var W = canvas.width, H = canvas.height;
     var off = makeCanvas(W, H);
     drawImageCover(off.getContext('2d'), img, 0, 0, W, H);
-    state.clothingSample = { x: rx, y: ry, rgb: samplePixelFromCanvas(off, rx, ry) };
+    state.clothingSample = { x: rx, y: ry, rgb: samplePixelFromCanvas(off, rx, ry), tapped: true };
     // the tapped spot is clothing, so the neckline must sit above it
     if(state.shoulderY == null || ry < state.shoulderY) state.shoulderY = Math.max(0.2, ry - 0.04);
     if(!state.drapeColor) state.drapeColor = currentOutfitColor();

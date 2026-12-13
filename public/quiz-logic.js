@@ -1738,6 +1738,7 @@ function recolorRegion(canvas, seedRgb, targetHex, opts){
   var targetHsl = rgbToHsl(targetRgb[0], targetRgb[1], targetRgb[2]);
   var seedIsNeutral = seedHsl.s < RECOLOR_NEUTRAL_SAT_MAX;
   var matchedPixels = 0, totalPixels = data.length / 4;
+  var scores = opts.smooth ? new Float32Array(totalPixels) : null;
 
   for(var i=0; i<data.length; i+=4){
     var r=data[i], g=data[i+1], b=data[i+2];
@@ -1779,6 +1780,7 @@ function recolorRegion(canvas, seedRgb, targetHex, opts){
       }
     }
 
+    if(scores){ scores[i/4] = matchScore; continue; }
     if(matchScore > 0.02){
       matchedPixels++;
       var newL = clamp(hsl.l * 0.75 + targetHsl.l * 0.25, 4, 96); // mostly keep original shading
@@ -1788,8 +1790,48 @@ function recolorRegion(canvas, seedRgb, targetHex, opts){
       data[i+2] = Math.round(b + (newRgb[2]-b) * matchScore);
     }
   }
+  if(scores){
+    // fill small gaps (dark folds, shadows) inside the garment: a pixel
+    // surrounded by matched pixels is treated as part of it too
+    var blurred = boxBlur(scores, W, H, Math.max(2, Math.round(W / 70)));
+    for(var p2 = 0; p2 < totalPixels; p2++){
+      var sc = Math.max(scores[p2], clamp((blurred[p2] - 0.25) * 1.6, 0, 1));
+      if(sc <= 0.02) continue;
+      matchedPixels++;
+      var o = p2 * 4, rr = data[o], gg = data[o+1], bb = data[o+2];
+      var h2 = rgbToHsl(rr, gg, bb);
+      var nl = clamp(h2.l * 0.75 + targetHsl.l * 0.25, 4, 96);
+      var nr = hslToRgb(targetHsl.h, targetHsl.s, nl);
+      data[o]   = Math.round(rr + (nr[0]-rr) * sc);
+      data[o+1] = Math.round(gg + (nr[1]-gg) * sc);
+      data[o+2] = Math.round(bb + (nr[2]-bb) * sc);
+    }
+  }
   ctx.putImageData(imgData, 0, 0);
   return matchedPixels / totalPixels;
+}
+
+/** Simple separable box blur over a W x H score array. */
+function boxBlur(src, W, H, r){
+  var tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+  var win = 2 * r + 1;
+  for(var y = 0; y < H; y++){
+    var acc = 0, row = y * W;
+    for(var x = -r; x <= r; x++) acc += src[row + clamp(x, 0, W - 1)];
+    for(var x2 = 0; x2 < W; x2++){
+      tmp[row + x2] = acc / win;
+      acc += src[row + clamp(x2 + r + 1, 0, W - 1)] - src[row + clamp(x2 - r, 0, W - 1)];
+    }
+  }
+  for(var x3 = 0; x3 < W; x3++){
+    var acc2 = 0;
+    for(var y2 = -r; y2 <= r; y2++) acc2 += tmp[clamp(y2, 0, H - 1) * W + x3];
+    for(var y3 = 0; y3 < H; y3++){
+      out[y3 * W + x3] = acc2 / win;
+      acc2 += tmp[clamp(y3 + r + 1, 0, H - 1) * W + x3] - tmp[clamp(y3 - r, 0, H - 1) * W + x3];
+    }
+  }
+  return out;
 }
 
 function colorDist(r, g, b, c){
@@ -1898,16 +1940,32 @@ function ensurePersonMask(done){
             for(var j = 0; j < px.length; j += 4){
               var v = (useAlpha ? px[j+3] : px[j]) / 255;
               if(v > 0.5) covered++;
-              // sharpen the soft model edge a little (smoothstep 0.35..0.65)
-              var t = clamp((v - 0.35) / 0.3, 0, 1);
+              // keep the model's soft edge, only trim the faint halo (smoothstep 0.25..0.75)
+              var t = clamp((v - 0.25) / 0.5, 0, 1);
               t = t * t * (3 - 2 * t);
               px[j] = 255; px[j+1] = 255; px[j+2] = 255; px[j+3] = Math.round(t * 255);
             }
             // no person found (e.g. a drawn sample face): don't cut anything out
             var share = covered / (W * H);
             if(share < 0.04 || share > 0.97){ finish(false); return; }
+            // The body always continues to the bottom of the frame: fill each
+            // column straight down from the first person pixel near the bottom,
+            // so shoulders cut off by the frame edge are never lost.
+            for(var cx = 0; cx < W; cx++){
+              var startY = -1;
+              for(var cy = Math.floor(H * 0.8); cy < H; cy++){
+                if(px[(cy * W + cx) * 4 + 3] > 140){ startY = cy; break; }
+              }
+              if(startY < 0) continue;
+              for(var fy = startY; fy < H; fy++){ px[(fy * W + cx) * 4 + 3] = 255; }
+            }
             rctx.putImageData(d, 0, 0);
-            seg.mask = raw;
+            // soften the edge a little so the cutout does not look jagged
+            var soft = makeCanvas(W, H);
+            var sctx = soft.getContext('2d');
+            if('filter' in sctx){ sctx.filter = 'blur(1.6px)'; }
+            sctx.drawImage(raw, 0, 0);
+            seg.mask = soft;
             seg.head = findNeckFromMask(px, W, H);
             finish(true);
           }catch(e){ finish(false); }
@@ -2003,7 +2061,7 @@ function composeStudio(img, W, H){
     if(state.samples && state.samples.skin) avoid.push({ rgb: state.samples.skin.rgb, ratio: 1 });
     // hair only when it is clearly closer than the outfit (long hair on the shoulders)
     if(state.samples && state.samples.hair) avoid.push({ rgb: state.samples.hair.rgb, ratio: 0.6 });
-    matched = recolorRegion(rec, state.clothingSample.rgb, state.drapeColor, { lumGate: true, avoid: avoid, loose: !!mask });
+    matched = recolorRegion(rec, state.clothingSample.rgb, state.drapeColor, { lumGate: true, avoid: avoid, loose: !!mask, smooth: true });
     // where the recolor may apply: the person (if known) and below the neck
     var area = makeCanvas(W, H);
     var actx = area.getContext('2d');

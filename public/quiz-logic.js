@@ -984,6 +984,9 @@ function drawImageCover(ctx, img, dx, dy, dw, dh){
   var sx, sy, sw, sh;
   if(ir > tr){ sh = img.height; sw = sh * tr; sx = (img.width - sw) / 2; sy = 0; }
   else { sw = img.width; sh = sw / tr; sx = 0; sy = (img.height - sh) / 2; }
+  // transparent PNGs (e.g. a background-removed or round-cut photo) would
+  // read as black; put them on white like any photo viewer does
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(dx, dy, dw, dh); ctx.restore();
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
 

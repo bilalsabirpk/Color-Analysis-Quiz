@@ -1927,6 +1927,7 @@ function ensurePersonMask(done){
         var W = 476, H = 560;
         var input = makeCanvas(W, H);
         drawImageCover(input.getContext('2d'), img, 0, 0, W, H);
+        seg.round = looksRoundCropped(input);
         state.segModel.onResults(function(results){
           if(seg.key !== photoKey) return;
           try{
@@ -1948,6 +1949,7 @@ function ensurePersonMask(done){
             // no person found (e.g. a drawn sample face): don't cut anything out
             var share = covered / (W * H);
             if(share < 0.04 || share > 0.97){ finish(false); return; }
+            keepMainPerson(px, W, H);
             // The body always continues to the bottom of the frame: fill each
             // column straight down from the first person pixel near the bottom,
             // so shoulders cut off by the frame edge are never lost.
@@ -2006,6 +2008,54 @@ function findNeckFromMask(px, W, H){
     for(var x2 = W - 1; x2 >= 0; x2--){ if(px[row + x2*4 + 3] > 128){ if(x2 > right) right = x2; break; } }
   }
   return { chin: clamp(chin / H, 0.25, 0.92), left: left / W, right: right / W };
+}
+
+/** Drops small stray blobs from the cutout (bits of background the model
+ * mistook for the person): keeps the biggest piece and anything touching
+ * the bottom edge (the body). */
+function keepMainPerson(px, W, H){
+  var N = W * H, lab = new Int32Array(N), sizes = [0], touchBottom = [false], stack = [];
+  for(var i = 0; i < N; i++){
+    if(lab[i] || px[i*4+3] <= 128) continue;
+    var id = sizes.length; sizes.push(0); touchBottom.push(false);
+    lab[i] = id; stack.push(i);
+    while(stack.length){
+      var p = stack.pop(); sizes[id]++;
+      var x = p % W, y = (p - x) / W;
+      if(y === H - 1) touchBottom[id] = true;
+      if(x > 0 && !lab[p-1] && px[(p-1)*4+3] > 128){ lab[p-1] = id; stack.push(p-1); }
+      if(x < W-1 && !lab[p+1] && px[(p+1)*4+3] > 128){ lab[p+1] = id; stack.push(p+1); }
+      if(y > 0 && !lab[p-W] && px[(p-W)*4+3] > 128){ lab[p-W] = id; stack.push(p-W); }
+      if(y < H-1 && !lab[p+W] && px[(p+W)*4+3] > 128){ lab[p+W] = id; stack.push(p+W); }
+    }
+  }
+  var biggest = 0;
+  for(var k = 1; k < sizes.length; k++){ if(sizes[k] > biggest) biggest = sizes[k]; }
+  for(var q = 0; q < N; q++){
+    var l = lab[q];
+    if(l && sizes[l] < biggest * 0.15 && !touchBottom[l]) px[q*4+3] = 0;
+  }
+  // soft (<=128) pixels next to removed blobs fade out on their own via the blur
+}
+
+/** True when the photo looks like a round (circle-cropped) picture: all four
+ * corners are flat and light, unlike the middle. Backgrounds can only be
+ * swapped inside the circle then, so the person is told why. */
+function looksRoundCropped(canvas){
+  var ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var W = canvas.width, H = canvas.height, s = Math.max(4, Math.round(W * 0.05));
+  var corners = [[0,0],[W-s,0],[0,H-s],[W-s,H-s]], flat = 0;
+  corners.forEach(function(c){
+    var d = ctx.getImageData(c[0], c[1], s, s).data, sum = 0, sum2 = 0, n = 0, light = 0;
+    for(var i = 0; i < d.length; i += 4){
+      var v = (d[i] + d[i+1] + d[i+2]) / 3;
+      sum += v; sum2 += v*v; n++;
+      if(d[i+3] < 20 || v > 235) light++;
+    }
+    var mean = sum / n, sd = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+    if(sd < 6 && light > n * 0.9) flat++;
+  });
+  return flat >= 3;
 }
 
 function setStudioBusy(on){
@@ -2185,24 +2235,32 @@ function recolorGarment(canvas, allowed, sample, targetHex){
     var dL = L1[0] - L2[0], da = L1[1] - L2[1], db = L1[2] - L2[2];
     return Math.sqrt(da*da + db*db + 0.3*dL*dL);
   }
-  var cand = new Uint8Array(N);
+  // Inside the allowed area (the person below the chin) almost everything is
+  // clothing, so a pixel belongs to the garment when its hue/chroma is close
+  // to the garment's, whatever its lightness (folds and lit parts differ a
+  // lot in lightness). A white shirt and anything skin-like stay out.
+  var seedChroma = Math.sqrt(seedLab[1]*seedLab[1] + seedLab[2]*seedLab[2]);
+  var neutralSeed = seedChroma < 10;
+  var region = new Float32Array(N);
   for(var j = 0; j < N; j++){
     if(allowed[j] < 0.5) continue;
     var lab = labs[j];
-    var d = dist(lab, seedLab);
-    if(d > 30 || Math.abs(lab[0] - seedLab[0]) > 38) continue;
-    if(skinLab && dist(lab, skinLab) < d * 0.8) continue;
-    cand[j] = 1;
-  }
-  // grow one connected region from the seeds
-  var region = new Float32Array(N), stack = [];
-  seeds.forEach(function(sd){ if(cand[sd]){ region[sd] = 1; stack.push(sd); } });
-  while(stack.length){
-    var p = stack.pop(), px = p % W, py = (p - px) / W;
-    if(px > 0 && cand[p-1] && !region[p-1]){ region[p-1] = 1; stack.push(p-1); }
-    if(px < W-1 && cand[p+1] && !region[p+1]){ region[p+1] = 1; stack.push(p+1); }
-    if(py > 0 && cand[p-W] && !region[p-W]){ region[p-W] = 1; stack.push(p-W); }
-    if(py < H-1 && cand[p+W] && !region[p+W]){ region[p+W] = 1; stack.push(p+W); }
+    var ch = Math.sqrt(lab[1]*lab[1] + lab[2]*lab[2]);
+    if(lab[0] > 70 && ch < 22 && seedLab[0] < 62) continue; // white/light shirt under a darker coat
+    if(lab[0] - seedLab[0] > 34) continue;                    // much lighter than the fabric can get
+    if(skinLab){
+      var dS = Math.sqrt((lab[1]-skinLab[1])*(lab[1]-skinLab[1]) + (lab[2]-skinLab[2])*(lab[2]-skinLab[2]) + 0.3*(lab[0]-skinLab[0])*(lab[0]-skinLab[0]));
+      if(dS < 9) continue;
+    }
+    var dC;
+    if(neutralSeed){
+      dC = ch + Math.abs(lab[0] - seedLab[0]) * 0.5; // grey/black/navy-ish fabric: low chroma, similar depth
+      if(dC < 22) region[j] = 1;
+    } else {
+      var da = lab[1]-seedLab[1], db = lab[2]-seedLab[2];
+      dC = Math.sqrt(da*da + db*db);
+      if(dC < 20 + Math.min(10, seedChroma * 0.25)) region[j] = 1;
+    }
   }
   // close small holes, keep edges soft, stay inside the allowed area
   var closed = boxBlur(region, W, H, Math.max(3, Math.round(W / 55)));
@@ -2212,8 +2270,8 @@ function recolorGarment(canvas, allowed, sample, targetHex){
     // filled holes only count when the pixel could be the same fabric in
     // shadow; a white shirt or a patterned tie inside the coat stays as is
     if(!region[q] && v > 0 && labs[q]){
-      var dq = dist(labs[q], seedLab);
-      if(dq > 42 || Math.abs(labs[q][0] - seedLab[0]) > 45) v = 0;
+      var lq = labs[q], cq = Math.sqrt(lq[1]*lq[1] + lq[2]*lq[2]);
+      if((lq[0] > 70 && cq < 22 && seedLab[0] < 62) || lq[0] - seedLab[0] > 34) v = 0;
     }
     v *= allowed[q];
     m[q] = v;
@@ -2308,7 +2366,7 @@ function setStudioBackground(bg){
   }
   renderStudio();
   ensurePersonMask(function(ok){
-    if(ok){ renderStudio(); setBgStatus(''); }
+    if(ok){ renderStudio(); setBgStatus(state.seg && state.seg.round ? 'Your photo is round-cropped, so the corners outside the circle stay empty. For the best result, upload a normal rectangular photo.' : ''); }
     else if(bg.type === 'color'){ setBgStatus('Using a simpler color match for the background with this photo.'); renderStudio(); }
     else { setBgStatus('We could not find a person in this photo, so backdrops and pictures are off. Plain colors still work.'); state.bg = null; markActiveBgOption(); renderStudio(); }
   });

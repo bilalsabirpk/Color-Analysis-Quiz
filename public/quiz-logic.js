@@ -2110,7 +2110,13 @@ function composeStudio(img, W, H){
     // where the outfit color may go: the person (if known) and below the chin
     var area = makeCanvas(W, H);
     var actx = area.getContext('2d', { willReadFrequently: true });
-    if(mask) actx.drawImage(mask, 0, 0, W, H); else { actx.fillStyle = '#fff'; actx.fillRect(0, 0, W, H); }
+    var personA = null;
+    if(mask){
+      actx.drawImage(mask, 0, 0, W, H);
+      var pd = actx.getImageData(0, 0, W, H).data;
+      personA = new Float32Array(W * H);
+      for(var pa = 0; pa < personA.length; pa++) personA[pa] = pd[pa*4 + 3] / 255;
+    } else { actx.fillStyle = '#fff'; actx.fillRect(0, 0, W, H); }
     var head = (mask && state.seg && state.seg.head) ? state.seg.head : null;
     var neck = head ? head.chin : state.shoulderY;
     var sy = clamp(neck == null ? 0.55 : neck, 0.2, 0.92) * H;
@@ -2151,7 +2157,7 @@ function composeStudio(img, W, H){
     var ad = actx.getImageData(0, 0, W, H).data;
     var allowed = new Float32Array(W * H);
     for(var ai = 0; ai < allowed.length; ai++) allowed[ai] = ad[ai*4 + 3] / 255;
-    matched = recolorGarment(base, allowed, state.clothingSample, state.drapeColor, head ? { cx: (hx0 + hx1) / 2, hw: hx1 - hx0, sy: sy } : null);
+    matched = recolorGarment(base, allowed, state.clothingSample, state.drapeColor, head ? { cx: (hx0 + hx1) / 2, hw: hx1 - hx0, sy: sy } : null, personA);
   }
 
   if(!state.bg) return { canvas: base, matched: matched };
@@ -2192,7 +2198,7 @@ function rgbToLab(r, g, b){
  * point (color-similar, inside the allowed area), fills its small holes
  * (folds, shadows, texture), then paints it so its average color is exactly
  * the chosen color while keeping the folds' light and shadow. */
-function recolorGarment(canvas, allowed, sample, targetHex, geo){
+function recolorGarment(canvas, allowed, sample, targetHex, geo, personA){
   var W = canvas.width, H = canvas.height, N = W * H;
   var ctx = canvas.getContext('2d', { willReadFrequently: true });
   var imgData = ctx.getImageData(0, 0, W, H), data = imgData.data;
@@ -2348,6 +2354,28 @@ function recolorGarment(canvas, allowed, sample, targetHex, geo){
     if(v > 0.5){ count++; sumL += rgbToHsl(data[q*4], data[q*4+1], data[q*4+2]).l; }
   }
   if(!count) return 0;
+  // Where the coat meets the background, the cutout's soft rim still holds
+  // a few pixels of the old background/outline, which would show as a dark
+  // line. Grow the garment into that outer rim only (never onto the shirt)
+  // and shade it like the coat right next to it.
+  var edge = null, edgeL = null;
+  if(personA){
+    var rG = Math.max(2, Math.round(W / 120));
+    var grown = boxBlur(m, W, H, rG);
+    edge = new Float32Array(N);
+    var lm = new Float32Array(N);
+    for(var e0 = 0; e0 < N; e0++) lm[e0] = m[e0] > 0.5 ? rgbToHsl(data[e0*4], data[e0*4+1], data[e0*4+2]).l * m[e0] : 0;
+    var lmB = boxBlur(lm, W, H, rG * 2), mB = boxBlur(m.map(function(x){ return x > 0.5 ? x : 0; }), W, H, rG * 2);
+    edgeL = new Float32Array(N);
+    for(var gq = 0; gq < N; gq++){
+      if(m[gq] >= 0.95 || grown[gq] < 0.1) continue;
+      if(personA[gq] > 0.97 || personA[gq] < 0.01) continue; // only the outer rim of the person
+      if(allowed[gq] < 0.02 && personA[gq] > 0.5) continue;    // not into the face/neck
+      if(tieBand && tieBand[gq] > 0.5) continue;
+      var ga = Math.min(1, grown[gq] * 2.5);
+      if(ga > m[gq] && mB[gq] > 0.01){ m[gq] = ga; edge[gq] = 1; edgeL[gq] = lmB[gq] / mB[gq]; }
+    }
+  }
   var meanL = sumL / count;
   var tRgb = hexToRgb(targetHex), tHsl = rgbToHsl(tRgb[0], tRgb[1], tRgb[2]);
   for(var z = 0; z < N; z++){
@@ -2356,6 +2384,7 @@ function recolorGarment(canvas, allowed, sample, targetHex, geo){
     var o = z * 4, rr = data[o], gg = data[o+1], bb = data[o+2];
     var L = rgbToHsl(rr, gg, bb).l;
     // the average comes out exactly at the chosen color; folds keep their shading
+    if(edge && edge[z]) L = edgeL[z];
     var nl = clamp(tHsl.l + (L - meanL) * 0.55, 2, 98);
     var nr = hslToRgb(tHsl.h, tHsl.s, nl);
     data[o]   = Math.round(rr + (nr[0] - rr) * a);

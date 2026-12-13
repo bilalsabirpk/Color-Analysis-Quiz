@@ -302,7 +302,11 @@ var state = {
   drapeColor: null,
   recolorMode: 'clothing', // 'clothing' (coat/shirt) or 'background', which region we detect + recolor
   clothingSample: null,   // {x, y, rgb}, the currently detected region's color we search for and replace
-  originalPhotoImg: null  // cached pristine Image of the sampled photo, so re-recoloring never drifts
+  originalPhotoImg: null, // cached pristine Image of the sampled photo, so re-recoloring never drifts
+  bg: null,               // studio background: null | {type:'color',hex} | {type:'backdrop',key} | {type:'image',img}
+  bgSample: null,         // fallback background color sample (used only without a person cutout)
+  shoulderY: null,        // 0-1, the outfit recolor never goes above this line
+  seg: null               // person cutout state, see ensurePersonMask
 };
 
 /* =========================================================
@@ -639,8 +643,8 @@ function refreshPaletteRows(){
     showToast('Removed ' + hex + ' from Your Best Colors');
     refreshPaletteRows();
   }
-  fillPaletteRow('bestPalette', season.best.concat(customColors), false, applyColorToPhoto, customColors, handleRemove);
-  fillPaletteRow('drapeBestSwatches', season.best.slice(0,6).concat(customColors), false, applyColorToPhoto, customColors, handleRemove);
+  fillPaletteRow('bestPalette', season.best.concat(customColors), false, pickOutfitFromPalette, customColors, handleRemove);
+  fillPaletteRow('drapeBestSwatches', season.best.slice(0,6).concat(customColors), false, applyOutfitColor, customColors, handleRemove);
   syncSeasonExplorerIfShowing(seasonKey);
 }
 
@@ -670,8 +674,8 @@ function renderResults(result){
   document.getElementById('detContrast').textContent = result.classification.contrastLabel || '';
 
   refreshPaletteRows();
-  fillPaletteRow('avoidPalette', season.avoid, true, applyColorToPhoto);
-  fillPaletteRow('drapeAvoidSwatches', season.avoid.slice(0,5), true, applyColorToPhoto);
+  fillPaletteRow('avoidPalette', season.avoid, true, pickOutfitFromPalette);
+  fillPaletteRow('drapeAvoidSwatches', season.avoid.slice(0,5), true, applyOutfitColor);
 
   document.getElementById('tipMetals').textContent = season.metals;
   document.getElementById('tipMakeup').textContent = season.makeup;
@@ -687,7 +691,15 @@ function renderResults(result){
   // caption/hint copy for both the results-page tool and the Harmony one)
   state.clothingSample = null;
   state.originalPhotoImg = null;
-  applyColorToPhoto(season.best[0]);
+  state.bgSample = null;
+  state.shoulderY = null;
+  state.bg = null;
+  state.recolorMode = 'clothing';
+  markActiveBgOption();
+  setBgStatus('');
+  state.drapeColor = null;
+  renderStudio();
+  ensurePersonMask(function(ok){ if(ok) renderStudio(); });
 
   renderHarmonyQuickpicks();
 }
@@ -701,12 +713,20 @@ function fillPaletteRow(mountId, colors, isAvoid, onSelect, customHexes, onRemov
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'swatch' + (isCustom ? ' is-custom' : '');
-    btn.setAttribute('aria-label', (isAvoid?'Avoid ':'') + hex + (isCustom ? ', your added color' : '') + ', click to copy and apply');
-    btn.innerHTML = '<div class="sw-color" style="background:'+hex+'"></div><div class="sw-label">'+hex+(isCustom?' '+icon('star',13):'')+'</div><div class="copied-badge">Copied!</div>';
+    // studio rows only try the color on the photo; the full palette also copies it
+    var tryOnly = mountId === 'drapeBestSwatches' || mountId === 'drapeAvoidSwatches';
+    btn.setAttribute('aria-label', (isAvoid?'Avoid ':'') + hex + (isCustom ? ', your added color' : '') + (tryOnly ? ', try it on your photo' : ', click to copy and apply'));
+    btn.innerHTML = '<div class="sw-color" style="background:'+hex+'"></div><div class="sw-label">'+hex+(isCustom?' '+icon('star',13):'')+'</div>' + (tryOnly ? '' : '<div class="copied-badge">Copied!</div>');
     btn.addEventListener('click', function(){
-      copyToClipboard(hex);
-      btn.classList.add('copied');
-      setTimeout(function(){ btn.classList.remove('copied'); }, 1000);
+      if(!tryOnly){
+        copyToClipboard(hex);
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.classList.remove('copied'); }, 1000);
+      }
+      if(tryOnly){
+        mount.querySelectorAll('.swatch').forEach(function(b){ b.classList.remove('is-on'); b.setAttribute('aria-pressed','false'); });
+        btn.classList.add('is-on'); btn.setAttribute('aria-pressed','true');
+      }
       if(typeof onSelect === 'function') onSelect(hex);
     });
     if(isCustom && typeof onRemove === 'function'){
@@ -801,6 +821,9 @@ function resetQuiz(){
   state.samples = { skin: null, eyes: null, hair: null };
   state.clothingSample = null;
   state.originalPhotoImg = null;
+  state.bg = null;
+  state.bgSample = null;
+  state.shoulderY = null;
   hideGarmentDetect();
   Object.keys(TARGET_MARKER_IDS).forEach(function(key){
     var marker = document.getElementById(TARGET_MARKER_IDS[key]);
@@ -1661,6 +1684,7 @@ function findShoulderLine(map){
 function initClothingSample(img, W, H){
   var map = buildRegionMap(img, W, H);
   var shoulderY = findShoulderLine(map);
+  state.shoulderY = shoulderY;
   var fgCandidates = [];
   for(var i=0; i<map.cells.length; i++){
     if(!map.isBg[i] && map.cells[i].y >= shoulderY) fgCandidates.push(map.cells[i]);
@@ -1693,14 +1717,7 @@ function initBackgroundSample(img, W, H){
   var map = buildRegionMap(img, W, H);
   var bgCandidates = [];
   for(var i=0; i<map.cells.length; i++){ if(map.isBg[i]) bgCandidates.push(map.cells[i]); }
-  state.clothingSample = pickBiggestClusterSample(bgCandidates.length ? bgCandidates : map.cells, []);
-}
-
-/** Detects the region to recolor using whichever strategy matches the
- * current mode: the clothing/torso grid, or the background border ring. */
-function initRecolorSample(img, W, H){
-  if(state.recolorMode === 'background') initBackgroundSample(img, W, H);
-  else initClothingSample(img, W, H);
+  state.bgSample = pickBiggestClusterSample(bgCandidates.length ? bgCandidates : map.cells, []);
 }
 
 /** Recolor every pixel in `canvas` whose color is close to `seedRgb`,
@@ -1708,7 +1725,9 @@ function initRecolorSample(img, W, H){
  * pixel's own lightness so shading, folds and highlights are preserved.
  * Returns the fraction (0-1) of pixels that were meaningfully changed,
  * so the caller can warn the user when almost nothing matched. */
-function recolorRegion(canvas, seedRgb, targetHex){
+function recolorRegion(canvas, seedRgb, targetHex, opts){
+  opts = opts || {};
+  var avoid = opts.avoid || [];
   var W = canvas.width, H = canvas.height;
   var ctx = canvas.getContext('2d', {willReadFrequently:true});
   var imgData = ctx.getImageData(0, 0, W, H);
@@ -1731,8 +1750,9 @@ function recolorRegion(canvas, seedRgb, targetHex){
     } else {
       var hueDiff = Math.abs(hsl.h - seedHsl.h);
       if(hueDiff > 180) hueDiff = 360 - hueDiff;
-      var hueScore = clamp(1 - hueDiff/RECOLOR_HUE_TOLERANCE, 0, 1);
-      var satScore = clamp(1 - Math.abs(hsl.s - seedHsl.s)/RECOLOR_SAT_TOLERANCE, 0, 1);
+      var loose = opts.loose ? 1.6 : 1;
+      var hueScore = clamp(1 - hueDiff/(RECOLOR_HUE_TOLERANCE*loose), 0, 1);
+      var satScore = clamp(1 - Math.abs(hsl.s - seedHsl.s)/(RECOLOR_SAT_TOLERANCE*loose), 0, 1);
       // Soft falloff (not a hard cutoff) near deep-shadow/blown-highlight folds,
       // so the darkest/brightest parts of the garment still pick up the color
       // instead of being left as untouched patches.
@@ -1740,6 +1760,23 @@ function recolorRegion(canvas, seedRgb, targetHex){
       if(hsl.l < 8) extremesPenalty = clamp(hsl.l / 8, 0.2, 1);
       else if(hsl.l > 94) extremesPenalty = clamp((100 - hsl.l) / 6, 0.2, 1);
       matchScore = hueScore * satScore * extremesPenalty;
+      if(opts.lumGate){
+        // a garment's shading varies, but skin is usually much lighter or
+        // darker than the coat, so lightness keeps the face out
+        var dl = Math.abs(hsl.l - seedHsl.l);
+        matchScore *= opts.loose ? clamp(1 - (dl - 34) / 34, 0, 1) : clamp(1 - (dl - 24) / 30, 0, 1);
+      }
+    }
+    if(matchScore > 0.02 && avoid.length){
+      // a pixel that looks more like the person's skin or hair than like
+      // the garment is never recolored
+      var dSeed = colorDist(r, g, b, seedRgb);
+      for(var k = 0; k < avoid.length; k++){
+        var av = avoid[k], f = av.ratio || 1;
+        var dA = colorDist(r, g, b, av.rgb);
+        var rel = dA / Math.max(dSeed, 1) / f;
+        if(rel < 1.15){ matchScore *= clamp((rel - 0.85) / 0.3, 0, 1); }
+      }
     }
 
     if(matchScore > 0.02){
@@ -1753,6 +1790,11 @@ function recolorRegion(canvas, seedRgb, targetHex){
   }
   ctx.putImageData(imgData, 0, 0);
   return matchedPixels / totalPixels;
+}
+
+function colorDist(r, g, b, c){
+  var dr = r - c[0], dg = g - c[1], db = b - c[2];
+  return Math.sqrt(dr*dr*0.3 + dg*dg*0.59 + db*db*0.11) * 1.7;
 }
 
 function drawClothingMarker(ctx, W, H){
@@ -1769,151 +1811,468 @@ function drawClothingMarker(ctx, W, H){
   ctx.restore();
 }
 
-/**
- * Apply `hex` to the user's photo by recoloring the sampled garment region
- * (see recolorRegion) and, this is the "auto-save", immediately pushes
- * the result into the header photo thumbnail too, so it's applied
- * everywhere on screen the instant you click a swatch, no save step
- * needed. Download buttons then just export this live canvas.
- */
-function applyColorToPhoto(hex){
-  if(!isValidHex(normalizeHex(hex))) return;
-  hex = normalizeHex(hex);
-  state.drapeColor = hex;
+/* =========================================================
+   PHOTO STUDIO: outfit color + background
+   The photo is never uploaded. Outfit color uses the garment color match
+   (recolorRegion) limited to the person and to below the shoulders, so the
+   face and the background never change. Background uses an on-device
+   person cutout (MediaPipe selfie segmentation, self-hosted under
+   /vendor/selfie-seg/, loaded only once a result is shown).
+   ========================================================= */
+var STUDIO_CANVAS_IDS = ['drapeCanvas', 'harmonyCanvas'];
+var SEG_BASE = '/vendor/selfie-seg/';
+var BG_COLOR_PRESETS = [
+  { label: 'White', hex: '#FFFFFF' },
+  { label: 'Soft grey', hex: '#E5E7EB' },
+  { label: 'Cream', hex: '#F3EBDD' },
+  { label: 'Blush', hex: '#F4D9D6' },
+  { label: 'Sky', hex: '#D6E6F5' },
+  { label: 'Sage', hex: '#D9E4D3' },
+  { label: 'Charcoal', hex: '#2B2D33' }
+];
+var BG_BACKDROPS = [
+  { key: 'studio', label: 'Studio' },
+  { key: 'warm', label: 'Warm glow' },
+  { key: 'sky', label: 'Sky' },
+  { key: 'season', label: 'Your season' }
+];
 
-  // The small Recolor-tool canvas (results page) and the Color Harmony
-  // section's full-size canvas show the SAME photo/crop, every color
-  // application updates both together, so they never fall out of sync.
-  var canvases = [document.getElementById('drapeCanvas'), document.getElementById('harmonyCanvas')].filter(Boolean);
+function makeCanvas(W, H){ var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+
+/* ---------- person cutout (lazy) ---------- */
+function loadScriptOnce(src, cb){
+  if(window.SelfieSegmentation){ cb(true); return; }
+  var existing = document.querySelector('script[data-seg]');
+  if(existing){ existing.addEventListener('load', function(){ cb(true); }); existing.addEventListener('error', function(){ cb(false); }); return; }
+  var s = document.createElement('script');
+  s.src = src; s.async = true; s.setAttribute('data-seg', '1');
+  s.onload = function(){ cb(!!window.SelfieSegmentation); };
+  s.onerror = function(){ cb(false); };
+  document.head.appendChild(s);
+}
+
+/** Builds state.seg.mask: a canvas (same framing as the studio canvases)
+ * whose alpha is 255 on the person and 0 on the background. */
+function ensurePersonMask(done){
+  done = done || function(){};
+  var photoKey = state.lastResult && state.lastResult.photoDataUrl;
+  if(!photoKey){ done(false); return; }
+  var seg = state.seg || (state.seg = { status: 'idle', waiters: [] });
+  if(seg.key === photoKey && seg.status === 'ready'){ done(true); return; }
+  if(seg.key === photoKey && seg.status === 'error'){ done(false); return; }
+  seg.waiters.push(done);
+  if(seg.key === photoKey && seg.status === 'loading') return;
+  seg.key = photoKey; seg.status = 'loading'; seg.mask = null;
+  setStudioBusy(true);
+
+  function finish(ok){
+    if(seg.key !== photoKey) return;
+    seg.status = ok ? 'ready' : 'error';
+    setStudioBusy(false);
+    var w = seg.waiters; seg.waiters = [];
+    w.forEach(function(fn){ try{ fn(ok); }catch(e){} });
+  }
+
+  loadOriginalPhoto(function(img){
+    if(!img){ finish(false); return; }
+    loadScriptOnce(SEG_BASE + 'selfie_segmentation.js', function(ok){
+      if(!ok){ finish(false); return; }
+      try{
+        if(!state.segModel){
+          state.segModel = new window.SelfieSegmentation({ locateFile: function(f){ return SEG_BASE + f; } });
+          state.segModel.setOptions({ modelSelection: 0, selfieMode: false });
+        }
+        var W = 476, H = 560;
+        var input = makeCanvas(W, H);
+        drawImageCover(input.getContext('2d'), img, 0, 0, W, H);
+        state.segModel.onResults(function(results){
+          if(seg.key !== photoKey) return;
+          try{
+            var raw = makeCanvas(W, H);
+            var rctx = raw.getContext('2d', { willReadFrequently: true });
+            rctx.drawImage(results.segmentationMask, 0, 0, W, H);
+            var d = rctx.getImageData(0, 0, W, H);
+            var px = d.data, useAlpha = false;
+            for(var i = 3; i < px.length; i += 4000){ if(px[i] < 250){ useAlpha = true; break; } }
+            var covered = 0;
+            for(var j = 0; j < px.length; j += 4){
+              var v = (useAlpha ? px[j+3] : px[j]) / 255;
+              if(v > 0.5) covered++;
+              // sharpen the soft model edge a little (smoothstep 0.35..0.65)
+              var t = clamp((v - 0.35) / 0.3, 0, 1);
+              t = t * t * (3 - 2 * t);
+              px[j] = 255; px[j+1] = 255; px[j+2] = 255; px[j+3] = Math.round(t * 255);
+            }
+            // no person found (e.g. a drawn sample face): don't cut anything out
+            var share = covered / (W * H);
+            if(share < 0.04 || share > 0.97){ finish(false); return; }
+            rctx.putImageData(d, 0, 0);
+            seg.mask = raw;
+            seg.head = findNeckFromMask(px, W, H);
+            finish(true);
+          }catch(e){ finish(false); }
+        });
+        state.segModel.send({ image: input }).catch(function(){ finish(false); });
+      }catch(e){ finish(false); }
+    });
+  });
+}
+
+/** Estimates the chin line from the person cutout: the top of the head
+ * plus about 1.45x the head width (measured across the upper head, above
+ * the ears). The outfit recolor never goes above it, so the face and beard
+ * stay untouched even when the outfit is a similar color. */
+function findNeckFromMask(px, W, H){
+  var widths = new Array(H);
+  for(var y = 0; y < H; y++){
+    var c = 0, row = y * W * 4;
+    for(var x = 0; x < W; x++){ if(px[row + x*4 + 3] > 128) c++; }
+    widths[y] = c;
+  }
+  var top = -1;
+  for(var y1 = 0; y1 < H; y1++){ if(widths[y1] > W * 0.04){ top = y1; break; } }
+  if(top < 0) return null;
+  var a = Math.min(H - 1, top + Math.round(H * 0.08));
+  var b = Math.min(H - 1, top + Math.round(H * 0.18));
+  var list = [];
+  for(var y2 = a; y2 <= b; y2++) list.push(widths[y2]);
+  list.sort(function(p, q){ return p - q; });
+  var headW = list[Math.floor(list.length / 2)] || 0;
+  if(!headW) return null;
+  var chin = top + headW * 1.45;
+  // left/right edges of the head across the same band
+  var left = W, right = 0;
+  for(var y3 = a; y3 <= b; y3++){
+    var row = y3 * W * 4;
+    for(var x1 = 0; x1 < W; x1++){ if(px[row + x1*4 + 3] > 128){ if(x1 < left) left = x1; break; } }
+    for(var x2 = W - 1; x2 >= 0; x2--){ if(px[row + x2*4 + 3] > 128){ if(x2 > right) right = x2; break; } }
+  }
+  return { chin: clamp(chin / H, 0.25, 0.92), left: left / W, right: right / W };
+}
+
+function setStudioBusy(on){
+  var el = document.getElementById('studioBusy');
+  if(el) el.hidden = !on;
+}
+
+/* ---------- backgrounds ---------- */
+function drawBackdrop(ctx, W, H, bg){
+  if(bg.type === 'color'){
+    ctx.fillStyle = bg.hex; ctx.fillRect(0, 0, W, H); return;
+  }
+  if(bg.type === 'image' && bg.img){
+    drawImageCover(ctx, bg.img, 0, 0, W, H); return;
+  }
+  var g;
+  if(bg.key === 'studio'){
+    g = ctx.createRadialGradient(W*0.5, H*0.35, W*0.05, W*0.5, H*0.45, W*0.9);
+    g.addColorStop(0, '#F5F5F4'); g.addColorStop(1, '#A8A29E');
+  } else if(bg.key === 'warm'){
+    g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#FDE7CF'); g.addColorStop(1, '#E9A98B');
+  } else if(bg.key === 'sky'){
+    g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#BFDBFE'); g.addColorStop(1, '#F0F9FF');
+  } else {
+    var best = state.lastResult ? SEASONS[state.lastResult.season].best : ['#C7D2FE', '#FBCFE8'];
+    g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, best[2] || best[0]); g.addColorStop(1, best[5] || best[1] || best[0]);
+  }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+/* ---------- the render pipeline ---------- */
+function currentOutfitColor(){
+  return state.drapeColor || (state.lastResult ? SEASONS[state.lastResult.season].best[0] : '#4F46E5');
+}
+
+/** Builds the finished picture for one canvas size: original photo, then
+ * the outfit recolor (person + below shoulders only), then the background. */
+function composeStudio(img, W, H){
+  var base = makeCanvas(W, H);
+  var bctx = base.getContext('2d');
+  drawImageCover(bctx, img, 0, 0, W, H);
+  var mask = state.seg && state.seg.status === 'ready' && state.seg.key === (state.lastResult && state.lastResult.photoDataUrl) ? state.seg.mask : null;
+  var matched = 1;
+
+  if(state.drapeColor && state.clothingSample){
+    var rec = makeCanvas(W, H);
+    var rctx = rec.getContext('2d', { willReadFrequently: true });
+    rctx.drawImage(base, 0, 0);
+    var avoid = [];
+    if(state.samples && state.samples.skin) avoid.push({ rgb: state.samples.skin.rgb, ratio: 1 });
+    // hair only when it is clearly closer than the outfit (long hair on the shoulders)
+    if(state.samples && state.samples.hair) avoid.push({ rgb: state.samples.hair.rgb, ratio: 0.6 });
+    matched = recolorRegion(rec, state.clothingSample.rgb, state.drapeColor, { lumGate: true, avoid: avoid, loose: !!mask });
+    // where the recolor may apply: the person (if known) and below the neck
+    var area = makeCanvas(W, H);
+    var actx = area.getContext('2d');
+    if(mask) actx.drawImage(mask, 0, 0, W, H); else { actx.fillStyle = '#fff'; actx.fillRect(0, 0, W, H); }
+    var head = (mask && state.seg && state.seg.head) ? state.seg.head : null;
+    var neck = head ? head.chin : state.shoulderY;
+    var sy = clamp(neck == null ? 0.55 : neck, 0.2, 0.92) * H;
+    // protect the face: nothing above the chin, across the width of the head
+    var hx0 = head ? Math.max(0, (head.left - 0.04) * W) : 0;
+    var hx1 = head ? Math.min(W, (head.right + 0.04) * W) : W;
+    actx.globalCompositeOperation = 'destination-out';
+    var fade = actx.createLinearGradient(0, sy - H*0.03, 0, sy + H*0.03);
+    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    actx.fillStyle = '#000'; actx.fillRect(hx0, 0, hx1 - hx0, Math.max(0, sy - H*0.03));
+    actx.fillStyle = fade; actx.fillRect(hx0, sy - H*0.03, hx1 - hx0, H*0.06);
+    if(!head){
+      // without a cutout, also keep the top part of the frame (hair/background) untouched
+      actx.fillStyle = '#000'; actx.fillRect(0, 0, W, Math.max(0, sy - H*0.12));
+    }
+    actx.globalCompositeOperation = 'source-in';
+    actx.drawImage(rec, 0, 0);
+    bctx.drawImage(area, 0, 0);
+  }
+
+  if(!state.bg) return { canvas: base, matched: matched };
+
+  if(mask){
+    var out = makeCanvas(W, H);
+    var octx = out.getContext('2d');
+    drawBackdrop(octx, W, H, state.bg);
+    var person = makeCanvas(W, H);
+    var pctx = person.getContext('2d');
+    pctx.drawImage(mask, 0, 0, W, H);
+    pctx.globalCompositeOperation = 'source-in';
+    pctx.drawImage(base, 0, 0);
+    octx.drawImage(person, 0, 0);
+    return { canvas: out, matched: matched };
+  }
+
+  // No cutout available: fall back to recoloring the background by its color.
+  if(state.bg.type === 'color' && state.bgSample){
+    recolorRegion(base, state.bgSample.rgb, state.bg.hex);
+  }
+  return { canvas: base, matched: matched };
+}
+
+function renderStudio(){
+  var canvases = STUDIO_CANVAS_IDS.map(function(id){ return document.getElementById(id); }).filter(Boolean);
   if(!canvases.length) return;
-
   loadOriginalPhoto(function(img){
     if(!img){
       state.cleanRecolorCanvases = null;
       canvases.forEach(function(canvas){
         var ctx = canvas.getContext('2d');
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        drawGenericBust(ctx, canvas.width, canvas.height, hex);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawGenericBust(ctx, canvas.width, canvas.height, currentOutfitColor());
       });
-      updateAppliedColorInfo(hex);
+      updateAppliedColorInfo();
       hideGarmentDetect();
       updateRecolorCopy(false);
       return;
     }
-    if(!state.clothingSample) initRecolorSample(img, canvases[0].width, canvases[0].height);
+    if(!state.clothingSample) initClothingSample(img, canvases[0].width, canvases[0].height);
+    if(!state.bgSample) initBackgroundSample(img, canvases[0].width, canvases[0].height);
 
-    var primaryFraction = null;
+    var firstMatched = null;
+    state.cleanRecolorCanvases = {};
     canvases.forEach(function(canvas){
-      var ctx = canvas.getContext('2d');
       var W = canvas.width, H = canvas.height;
-      // Always recolor a FRESH copy of the original photo (never a previous
-      // recolor result), so repeated color changes never drift or compound.
-      var work = document.createElement('canvas');
-      work.width = W; work.height = H;
-      drawImageCover(work.getContext('2d'), img, 0, 0, W, H);
-      var matchedFraction = recolorRegion(work, state.clothingSample.rgb, hex);
-      if(primaryFraction === null) primaryFraction = matchedFraction;
-
-      // Keep this clean (no marker-dot) version around so downloads and
-      // the full-size/crop view can use it, the little purple marker dot
-      // is an on-screen "here's what we're detecting" indicator only, it
-      // should never end up baked into an exported photo.
-      state.cleanRecolorCanvases = state.cleanRecolorCanvases || {};
-      state.cleanRecolorCanvases[canvas.id] = work;
-
-      ctx.clearRect(0,0,W,H);
-      ctx.drawImage(work, 0, 0);
-      drawClothingMarker(ctx, W, H);
+      var res = composeStudio(img, W, H);
+      if(firstMatched === null) firstMatched = res.matched;
+      state.cleanRecolorCanvases[canvas.id] = res.canvas;
+      var ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(res.canvas, 0, 0);
+      if(state.recolorMode !== 'background' && state.drapeColor) drawClothingMarker(ctx, W, H);
     });
 
     syncResultPhotoFromDrape();
-    updateAppliedColorInfo(hex);
-    updateGarmentDetect(state.clothingSample.rgb);
+    updateAppliedColorInfo();
+    if(state.clothingSample) updateGarmentDetect(state.clothingSample.rgb);
     updateRecolorCopy(true);
-
-    if(primaryFraction < 0.02){
-      var spot = state.recolorMode === 'background' ? 'the background' : 'your coat/shirt';
-      showToast("That color barely matched anything, click directly on " + spot + " in the photo above, then try the color again.");
+    if(state.drapeColor && firstMatched !== null && firstMatched < 0.02 && state.recolorMode !== 'background'){
+      showToast('That color barely matched your outfit. Tap your shirt or coat in the photo, then try again.');
     }
   });
 }
 
-/** Keeps every bit of "what are we recoloring" copy, in both the
- * results-page Recolor tool and the Color Harmony section's photo column,  * in sync with the current mode (clothing vs background) and with whether
- * a real photo is available yet. Also keeps the mode-toggle buttons (there
- * are two independent copies, one per section) showing the same selection. */
+/** Swatch clicks land here. In Background mode the color becomes the
+ * background, otherwise it becomes the outfit color. */
+function applyColorToPhoto(hex){
+  hex = normalizeHex(hex);
+  if(!isValidHex(hex)) return;
+  if(state.recolorMode === 'background') setStudioBackground({ type: 'color', hex: hex });
+  else applyOutfitColor(hex);
+}
+
+function applyOutfitColor(hex){
+  hex = normalizeHex(hex);
+  if(!isValidHex(hex)) return;
+  state.drapeColor = hex;
+  renderStudio();
+  // a cutout makes the outfit recolor cleaner (never touches the background)
+  if(state.lastResult && state.lastResult.photoDataUrl) ensurePersonMask(function(ok){ if(ok) renderStudio(); });
+}
+
+function setStudioBackground(bg){
+  state.bg = bg;
+  markActiveBgOption();
+  if(!bg){ renderStudio(); setBgStatus(''); return; }
+  if(!state.lastResult || !state.lastResult.photoDataUrl){
+    showToast('Upload a real photo above to change the background.');
+    return;
+  }
+  renderStudio();
+  ensurePersonMask(function(ok){
+    if(ok){ renderStudio(); setBgStatus(''); }
+    else if(bg.type === 'color'){ setBgStatus('Using a simpler color match for the background with this photo.'); renderStudio(); }
+    else { setBgStatus('We could not find a person in this photo, so backdrops and pictures are off. Plain colors still work.'); state.bg = null; markActiveBgOption(); renderStudio(); }
+  });
+}
+
+function setBgStatus(t){ var el = document.getElementById('bgStatus'); if(el) el.textContent = t; }
+
+function markActiveBgOption(){
+  document.querySelectorAll('.bg-option').forEach(function(btn){
+    var on = false;
+    if(!state.bg) on = btn.dataset.bg === 'none';
+    else if(state.bg.type === 'color') on = btn.dataset.hex === state.bg.hex;
+    else if(state.bg.type === 'backdrop') on = btn.dataset.backdrop === state.bg.key;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function buildBgOptions(){
+  var colors = document.getElementById('bgColorOptions');
+  var drops = document.getElementById('bgBackdropOptions');
+  if(!colors || !drops || colors.dataset.built) return;
+  colors.dataset.built = '1';
+  var none = document.createElement('button');
+  none.type = 'button'; none.className = 'bg-option bg-none'; none.dataset.bg = 'none';
+  none.innerHTML = '<span class="bg-thumb"></span><span class="bg-name">Original</span>';
+  none.addEventListener('click', function(){ setStudioBackground(null); });
+  colors.appendChild(none);
+  BG_COLOR_PRESETS.forEach(function(p){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'bg-option'; b.dataset.hex = p.hex;
+    b.innerHTML = '<span class="bg-thumb" style="background:' + p.hex + '"></span><span class="bg-name">' + p.label + '</span>';
+    b.addEventListener('click', function(){ setStudioBackground({ type: 'color', hex: p.hex }); });
+    colors.appendChild(b);
+  });
+  BG_BACKDROPS.forEach(function(p){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'bg-option'; b.dataset.backdrop = p.key;
+    var thumb = makeCanvas(64, 64);
+    drawBackdrop(thumb.getContext('2d'), 64, 64, { type: 'backdrop', key: p.key });
+    b.innerHTML = '<span class="bg-thumb" style="background-image:url(' + thumb.toDataURL() + ');background-size:cover"></span><span class="bg-name">' + p.label + '</span>';
+    b.addEventListener('click', function(){ setStudioBackground({ type: 'backdrop', key: p.key }); });
+    drops.appendChild(b);
+  });
+  markActiveBgOption();
+}
+
+function wireBgControls(){
+  buildBgOptions();
+  var up = document.getElementById('bgUploadInput');
+  if(up && !up.dataset.wired){
+    up.dataset.wired = '1';
+    up.addEventListener('change', function(){
+      var f = up.files && up.files[0];
+      up.value = '';
+      if(!f) return;
+      if(ACCEPTED_TYPES.indexOf(f.type) === -1){ showToast('Please choose a JPG, PNG or WEBP picture.'); return; }
+      if(f.size > MAX_BYTES){ showToast('That picture is over 10MB, please choose a smaller one.'); return; }
+      var reader = new FileReader();
+      reader.onload = function(){
+        var im = new Image();
+        im.onload = function(){ setStudioBackground({ type: 'image', img: im }); showToast('Background picture applied.'); };
+        im.onerror = function(){ showToast('Could not open that picture, try another one.'); };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+  var picker = document.getElementById('bgColorPicker');
+  var hexIn = document.getElementById('bgHexInput');
+  var btn = document.getElementById('bgCustomBtn');
+  if(btn && !btn.dataset.wired){
+    btn.dataset.wired = '1';
+    function applyBgCustom(){
+      var v = normalizeHex(hexIn.value || picker.value);
+      if(isValidHex(v)) setStudioBackground({ type: 'color', hex: v });
+      else showToast('Please enter a valid 6-digit hex color, e.g. #E5E7EB');
+    }
+    btn.addEventListener('click', applyBgCustom);
+    hexIn.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); applyBgCustom(); } });
+    picker.addEventListener('input', function(){ hexIn.value = picker.value.toUpperCase(); setStudioBackground({ type: 'color', hex: normalizeHex(picker.value) }); });
+  }
+}
+
+/** Keeps the copy, tabs and panels in sync with the current mode. */
 function updateRecolorCopy(hasPhoto){
   var isBg = state.recolorMode === 'background';
-  var heading = document.getElementById('recolorHeading');
-  var desc = document.getElementById('recolorDesc');
-  var clickText = isBg
-    ? 'Click the background in the photo above to tell us exactly what to recolor.'
-    : 'Click your coat/shirt in the photo above to tell us exactly what to recolor.';
   var noPhotoCaption = 'Take the quiz above to try this on your own photo.';
   var hasPhotoCaption = isBg
-    ? 'Applied instantly, your background color updates everywhere on this page.'
-    : 'Applied instantly, this updates your photo everywhere on this page.';
-
-  if(heading) heading.innerHTML = isBg ? icon('image', 22) + ' Recolor The Background' : icon('tshirt', 22) + ' Recolor Your Coat / Shirt';
-  if(desc) desc.textContent = isBg
-    ? 'This finds your photo’s actual background by its color and recolors just that region, not a flat overlay. Click any swatch below (or enter a hex code); it applies straight to your photo above with no extra save step, and downloads exactly as shown.'
-    : 'This finds the actual garment in your photo by its color and recolors just that region, not a flat overlay. Click any swatch below (or enter a hex code); it applies straight to your photo above with no extra save step, and downloads exactly as shown.';
-
+    ? 'Pick a color, a backdrop or your own picture. The download matches what you see.'
+    : 'Tap any color. The download matches what you see.';
   ['drape', 'harmony'].forEach(function(prefix){
     var caption = document.getElementById(prefix + 'Caption');
     var hint = document.getElementById(prefix + 'ClickHint');
     if(caption) caption.textContent = hasPhoto ? hasPhotoCaption : noPhotoCaption;
-    if(hint){ hint.textContent = clickText; hint.hidden = !hasPhoto; }
+    if(hint){
+      hint.textContent = 'Wrong part changing color? Tap your shirt or coat in the photo.';
+      hint.hidden = !hasPhoto || isBg;
+    }
   });
-
   document.querySelectorAll('.drape-canvas-wrap').forEach(function(wrap){
     wrap.classList.toggle('no-photo', !hasPhoto);
+    wrap.classList.toggle('bg-mode', isBg);
   });
-
   document.querySelectorAll('.recolor-mode-toggle .mode-btn').forEach(function(btn){
     var isActive = btn.dataset.mode === state.recolorMode;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
   });
+  document.querySelectorAll('.studio-panel').forEach(function(p){ p.hidden = p.dataset.panel !== (isBg ? 'background' : 'clothing'); });
+  var gd = document.getElementById('garmentDetect');
+  if(gd && isBg) gd.hidden = true;
 }
 
-/** Wires the "Clothing Color / Background Color" toggle, there are
- * two copies of it (results page + Harmony section) but they always act as
- * one shared switch: clicking either one changes what BOTH photos detect
- * and recolor, forces a fresh detection pass (the old sample point belonged
- * to the other mode), and re-applies whatever color is currently active. */
+/** "Outfit color / Background" switch (studio + Harmony section share it). */
 function wireRecolorMode(){
   document.querySelectorAll('.recolor-mode-toggle .mode-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
       var mode = btn.dataset.mode;
       if(mode === state.recolorMode) return;
       state.recolorMode = mode;
-      state.clothingSample = null; // force re-detection under the new mode
       updateRecolorCopy(!!(state.lastResult && state.lastResult.photoDataUrl));
-      var currentColor = state.drapeColor || (state.lastResult ? SEASONS[state.lastResult.season].best[0] : '#4F46E5');
-      applyColorToPhoto(currentColor);
-      showToast(mode === 'background' ? 'Now recoloring the background.' : 'Now recoloring your clothing.');
+      updateAppliedColorInfo();
+      if(mode === 'background' && state.lastResult && state.lastResult.photoDataUrl) ensurePersonMask(function(){});
+      renderStudio();
     });
   });
 }
 
-/** Keeps the HEX/RGB/HSL detail cards (right under your photo) in sync with
- * whatever color was just applied, updates live on every click, so those
- * codes always match exactly what's now showing on the picture. */
-function updateAppliedColorInfo(hex){
-  var rgb = hexToRgb(hex);
-  var hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+/** The small "Showing: ■ #HEX Copy" line under the photo. */
+function updateAppliedColorInfo(){
+  var isBg = state.recolorMode === 'background';
+  var hex = null, label = 'Outfit color';
+  if(isBg){
+    label = 'Background';
+    if(state.bg && state.bg.type === 'color') hex = state.bg.hex;
+  } else {
+    hex = state.drapeColor;
+  }
+  var wrap = document.getElementById('studioApplied');
+  var chip = document.getElementById('appliedChip');
+  var lab = document.getElementById('appliedLabel');
   var elHex = document.getElementById('detHex');
-  var elRgb = document.getElementById('detRgb');
-  var elHsl = document.getElementById('detHsl');
-  if(elHex) elHex.textContent = hex;
-  if(elRgb) elRgb.textContent = rgb.join(', ');
-  if(elHsl) elHsl.textContent = hsl.h + '°, ' + hsl.s + '%, ' + hsl.l + '%';
+  if(lab) lab.textContent = label;
+  if(wrap) wrap.hidden = !hex;
+  if(hex){
+    if(chip) chip.style.background = hex;
+    if(elHex) elHex.textContent = hex;
+  }
 }
 
-/** Shows a small live swatch of whatever color was auto-detected (or
- * manually clicked) as "the garment", so it's obvious what's about to get
- * recolored and easy to spot when it picked the wrong spot. */
+/** Shows which color the outfit tool is replacing, so a wrong pick is obvious. */
 function updateGarmentDetect(rgb){
   var wrap = document.getElementById('garmentDetect');
   var chip = document.getElementById('garmentDetectChip');
@@ -1922,66 +2281,88 @@ function updateGarmentDetect(rgb){
   var hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
   chip.style.background = hex;
   hexEl.textContent = hex;
-  wrap.hidden = false;
+  wrap.hidden = state.recolorMode === 'background';
 }
 function hideGarmentDetect(){
   var wrap = document.getElementById('garmentDetect');
   if(wrap) wrap.hidden = true;
 }
 
-/** Re-sample what to treat as "the garment" from a click point on the
- * (undistorted) original photo, then re-apply the current color. */
+/** Re-sample the garment color from a tap on the photo. */
 function resampleClothingAt(rx, ry){
   loadOriginalPhoto(function(img){
     if(!img) return;
     var canvas = document.getElementById('drapeCanvas');
     var W = canvas.width, H = canvas.height;
-    var off = document.createElement('canvas');
-    off.width = W; off.height = H;
+    var off = makeCanvas(W, H);
     drawImageCover(off.getContext('2d'), img, 0, 0, W, H);
     state.clothingSample = { x: rx, y: ry, rgb: samplePixelFromCanvas(off, rx, ry) };
-    applyColorToPhoto(state.drapeColor || (state.lastResult ? SEASONS[state.lastResult.season].best[0] : '#4F46E5'));
-    showToast('Got it, now recoloring that area.');
+    // the tapped spot is clothing, so the neckline must sit above it
+    if(state.shoulderY == null || ry < state.shoulderY) state.shoulderY = Math.max(0.2, ry - 0.04);
+    if(!state.drapeColor) state.drapeColor = currentOutfitColor();
+    renderStudio();
+    showToast('Got it, now changing that part of your outfit.');
   });
 }
 
-/** Push the current drape-canvas pixels (photo with color applied) into the
- * header result-photo thumbnail, so the "picture" itself visibly updates. */
+/** Push the finished picture into the header photo. */
 function syncResultPhotoFromDrape(){
-  var canvas = document.getElementById('drapeCanvas');
+  var src = state.cleanRecolorCanvases && state.cleanRecolorCanvases.drapeCanvas;
   var photoImg = document.getElementById('resultPhoto');
-  if(!canvas || !photoImg || photoImg.style.display === 'none') return;
+  if(!src || !photoImg || photoImg.style.display === 'none') return;
   try{
-    photoImg.src = canvas.toDataURL('image/png');
-    photoImg.alt = 'Your photo with ' + state.drapeColor + ' applied to your coat/shirt';
+    photoImg.src = src.toDataURL('image/png');
+    photoImg.alt = 'Your photo with your outfit and background colors applied';
   }catch(e){ /* ignore */ }
+}
+
+/** Clicking a color in the full palette below always tries it as the outfit
+ * color and scrolls the studio into view so the change is visible. */
+function pickOutfitFromPalette(hex){
+  if(state.recolorMode !== 'clothing'){
+    state.recolorMode = 'clothing';
+    updateRecolorCopy(!!(state.lastResult && state.lastResult.photoDataUrl));
+  }
+  applyOutfitColor(hex);
+  var studio = document.getElementById('photoStudio');
+  if(studio && studio.getBoundingClientRect().bottom < 0) studio.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetStudio(){
+  state.drapeColor = null;
+  state.bg = null;
+  markActiveBgOption();
+  setBgStatus('');
+  renderStudio();
+  showToast('Back to your original photo.');
 }
 
 function wireDrape(){
   var customBtn = document.getElementById('drapeCustomBtn');
   var customInput = document.getElementById('drapeHexInput');
+  var picker = document.getElementById('drapeColorPicker');
   if(!customBtn) return;
   function applyCustom(){
-    var v = normalizeHex(customInput.value);
-    if(isValidHex(v)){
-      applyColorToPhoto(v);
-    } else {
-      showToast('Please enter a valid 6-digit hex color, e.g. #4F46E5');
-    }
+    var v = normalizeHex(customInput.value || (picker && picker.value) || '');
+    if(isValidHex(v)) applyOutfitColor(v);
+    else showToast('Please enter a valid 6-digit hex color, e.g. #4F46E5');
   }
   customBtn.addEventListener('click', applyCustom);
   customInput.addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); applyCustom(); }
   });
+  if(picker) picker.addEventListener('input', function(){ customInput.value = picker.value.toUpperCase(); applyOutfitColor(picker.value); });
+  var resetBtn = document.getElementById('resetStudioBtn');
+  if(resetBtn) resetBtn.addEventListener('click', resetStudio);
 
-  // Both the results-page canvas AND the Color Harmony section's canvas
-  // (same photo, same crop) get click-to-resample the same way, whichever
-  // one you click on, it re-detects the garment from that spot and
-  // re-applies the current color to both.
   document.querySelectorAll('.drape-canvas-wrap').forEach(function(canvasWrap){
     canvasWrap.addEventListener('click', function(e){
       if(!state.lastResult || !state.lastResult.photoDataUrl){
-        showToast('Upload a real photo above to use the recolor tool.');
+        showToast('Upload a real photo above to use this.');
+        return;
+      }
+      if(state.recolorMode === 'background'){
+        showToast('The background is found automatically. Pick a color or picture on the right.');
         return;
       }
       var rect = canvasWrap.getBoundingClientRect();
@@ -1991,7 +2372,8 @@ function wireDrape(){
     });
   });
 
-  wireDownloadButton('downloadDrapeBtn', 'drapeCanvas', 'recolored');
+  wireBgControls();
+  wireDownloadButton('downloadDrapeBtn', 'drapeCanvas', 'photo');
   wireDownloadButton('downloadHarmonyBtn', 'harmonyCanvas', 'harmony-fullsize');
 }
 
@@ -2009,15 +2391,14 @@ function wireDownloadButton(btnId, canvasId, suffix){
     var sourceCanvas = (state.cleanRecolorCanvases && state.cleanRecolorCanvases[canvasId]) || canvas;
     var season = state.lastResult ? SEASONS[state.lastResult.season] : null;
     var namePart = season ? season.key : 'photo';
-    var modePart = state.recolorMode === 'background' ? 'background' : 'clothing';
     try{
       var link = document.createElement('a');
-      link.download = 'color-analysis-' + namePart + '-' + modePart + '-' + suffix + '.png';
+      link.download = 'color-analysis-' + namePart + '-' + suffix + '.png';
       link.href = sourceCanvas.toDataURL('image/png');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast(state.recolorMode === 'background' ? 'Photo downloaded with your recolored background!' : 'Photo downloaded with your recolored garment!');
+      showToast('Photo downloaded.');
     }catch(e){
       showToast('Could not download this image, try a different photo.');
     }
@@ -2143,11 +2524,14 @@ function applyCropAsPhoto(){
   if(state.lastResult) state.lastResult.photoDataUrl = newDataUrl;
   state.originalPhotoImg = null;       // force loadOriginalPhoto to reload from the new dataURL
   state.clothingSample = null;         // old sample belonged to the old framing
+  state.bgSample = null;
+  state.shoulderY = null;
+  state.bg = null;                     // the crop already contains the chosen background
   state.cleanRecolorCanvases = null;
+  markActiveBgOption();
 
   closeCropModal();
-  var currentColor = state.drapeColor || (state.lastResult ? SEASONS[state.lastResult.season].best[0] : '#4F46E5');
-  applyColorToPhoto(currentColor);
+  renderStudio();
   showToast('Crop applied, try other colors any time, then download whenever you’re ready.');
 }
 

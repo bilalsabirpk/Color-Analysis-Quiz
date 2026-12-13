@@ -2155,3 +2155,83 @@ a.td-card:hover .td-open{background:var(--td-accent);color:#fff;}
 :root[data-theme="dark"] .step-pill.active .num{background:var(--grad);}
 :root[data-theme="dark"] .step-pill.done .num{background:var(--success);}
 :root[data-theme="dark"] .quiz-alt-grid > div{background:var(--surface-2);}
+
+/* ===== Results: simpler header + photo studio (outfit color / background) ===== */
+.result-header .result-photo{width:150px;height:150px;border-radius:50%;}
+.result-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0 0;}
+.r-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+.r-chip b{color:var(--ink);}
+.r-chip:empty{display:none;}
+
+.studio{border:1px solid var(--line);border-radius:20px;padding:24px;margin:0 0 34px;background:#fff;}
+.studio-head h3{display:flex;align-items:center;gap:8px;font-size:20px;margin:0 0 4px;}
+.studio-head p{margin:0 0 18px;color:var(--ink-soft);font-size:14px;}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start;}
+.studio-photo .drape-canvas-wrap{position:relative;max-width:420px;margin:0 auto;}
+.studio-photo .drape-canvas-wrap.bg-mode{cursor:default;}
+.studio-busy{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(17,24,39,.78);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;}
+.studio-spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:studioSpin .8s linear infinite;}
+@keyframes studioSpin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.studio-spinner{animation:none;}}
+.studio-applied{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-size:13px;color:var(--ink-soft);}
+.studio-applied b{font-family:ui-monospace,Consolas,monospace;color:var(--ink);}
+.applied-chip{width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.15);flex:none;}
+.link-btn{background:none;border:0;padding:2px 4px;color:var(--purple);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
+.link-btn:focus-visible{outline:2px solid var(--purple);outline-offset:2px;border-radius:4px;}
+.studio-photo .drape-caption{font-size:12.5px;}
+.studio-photo .drape-btn-row{justify-content:center;max-width:420px;margin:12px auto 0;}
+
+.studio-tabs{margin:0 0 18px;}
+.studio-tabs .mode-btn{font-size:14px;padding:12px 10px;}
+.studio-label{font-size:13.5px;font-weight:800;color:var(--ink);margin:0 0 8px;}
+.studio-label span{font-weight:500;color:var(--ink-soft);margin-left:6px;font-size:12.5px;}
+.studio-panel .palette-row{margin:0 0 20px;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;}
+.studio-panel .drape-custom-row{margin:0 0 6px;align-items:center;}
+.studio-panel .drape-custom-row input[type=color]{width:44px;height:42px;padding:3px;border-radius:10px;cursor:pointer;}
+.studio-panel .drape-hint{text-align:left;font-size:12.5px;margin-top:12px;}
+.bg-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;margin:0 0 20px;}
+.bg-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s;}
+.bg-option:hover{transform:translateY(-1px);border-color:#c7d2fe;}
+.bg-option:focus-visible{outline:3px solid var(--purple);outline-offset:2px;}
+.bg-option.active{border-color:var(--purple);box-shadow:0 0 0 3px rgba(79,70,229,.15);}
+.bg-thumb{width:100%;aspect-ratio:1/1;border-radius:8px;border:1px solid rgba(0,0,0,.08);display:block;}
+.bg-none .bg-thumb{background:repeating-conic-gradient(#e5e7eb 0% 25%,#fff 0% 50%) 50%/14px 14px;}
+.bg-name{font-size:11.5px;font-weight:600;color:var(--ink-soft);text-align:center;line-height:1.2;}
+.bg-upload-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 20px;}
+.bg-upload-row label.btn{cursor:pointer;}
+.bg-upload-note{font-size:12px;color:var(--ink-soft);}
+.studio-status{font-size:12.5px;color:var(--ink-soft);margin:8px 0 0;}
+.studio-status:empty{display:none;}
+@media (max-width:860px){
+  .studio{padding:18px 14px;}
+  .studio-grid{grid-template-columns:1fr;gap:20px;}
+  .studio-photo .drape-canvas-wrap{max-width:340px;}
+}
+@media (max-width:640px){
+  .studio-photo .drape-btn-row{flex-direction:row;}
+  .studio-photo .drape-btn-row .btn{flex:1 1 45%;}
+}
+:root[data-theme="dark"] .studio,:root[data-theme="dark"] .bg-option,:root[data-theme="dark"] .r-chip{background:var(--card);}
+.studio-busy[hidden],.studio-applied[hidden]{display:none;}
+/* phones: keep the photo in view while picking colors below it */
+@media (max-width:860px){
+  .studio-photo{position:sticky;top:72px;z-index:5;background:var(--card,#fff);padding:8px 0 10px;margin:0 -4px;border-bottom:1px solid var(--line);}
+  .studio-photo .drape-canvas-wrap{max-width:200px;}
+  .studio-photo .drape-caption{display:none;}
+  .studio-photo .studio-applied{margin-top:8px;}
+  .studio-photo .drape-btn-row{margin-top:8px;gap:6px;}
+  .studio-photo .drape-btn-row .btn{padding:8px 10px;font-size:12.5px;}
+  .studio-panel .palette-row{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;}
+  .bg-options{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;}
+}
+@media (max-width:860px){
+  .studio-photo .drape-canvas-wrap{max-width:160px;}
+  .studio-photo .drape-btn-row{flex-direction:row;flex-wrap:nowrap;max-width:none;}
+  .studio-photo .drape-btn-row .btn{flex:1 1 0;padding:7px 6px;font-size:12px;white-space:nowrap;}
+  .studio-photo .studio-applied{font-size:12px;margin-top:6px;}
+}
+.bg-option{min-width:0;}
+.bg-name{overflow-wrap:anywhere;}
+.studio-panel .palette-row .swatch{min-width:0;}
+.studio-panel .swatch.is-on{outline:3px solid var(--purple);outline-offset:2px;}
+.studio-panel .swatch:focus-visible{outline:3px solid var(--purple);outline-offset:2px;}

@@ -2317,7 +2317,7 @@ function recolorGarment(canvas, allowed, sample, targetHex, geo, personA){
   // plain shirt front is recolored in full.
   var tieBand = null;
   if(geo){
-    var tx0 = Math.max(0, Math.round(geo.cx - geo.hw * 0.2)), tx1 = Math.min(W - 1, Math.round(geo.cx + geo.hw * 0.2));
+    var tx0 = Math.max(0, Math.round(geo.cx - geo.hw * 0.27)), tx1 = Math.min(W - 1, Math.round(geo.cx + geo.hw * 0.27));
     var ty0 = Math.max(0, Math.round(geo.sy)), bs = 0, bn = 0;
     for(var ty = ty0; ty < H; ty++) for(var tx = tx0; tx <= tx1; tx++){ var ti = ty * W + tx; if(allowed[ti] > 0.5){ bn++; bs += busyArea[ti]; } }
     if(bn && bs / bn > 0.22){
@@ -2367,12 +2367,27 @@ function recolorGarment(canvas, allowed, sample, targetHex, geo, personA){
     for(var e0 = 0; e0 < N; e0++) lm[e0] = m[e0] > 0.5 ? rgbToHsl(data[e0*4], data[e0*4+1], data[e0*4+2]).l * m[e0] : 0;
     var lmB = boxBlur(lm, W, H, rG * 2), mB = boxBlur(m.map(function(x){ return x > 0.5 ? x : 0; }), W, H, rG * 2);
     edgeL = new Float32Array(N);
+    // inner seams: the dark shadow lines where the coat meets the shirt or
+    // the tie are part of the coat too (they are darker than the fabric,
+    // never lighter like the shirt)
+    var grownWide = boxBlur(m, W, H, rG * 2), grownFar = boxBlur(m, W, H, rG * 5);
+    var mLw = boxBlur(lum, W, H, rT * 2), coatLum = 0, coatN = 0;
+    for(var cl = 0; cl < N; cl++){ if(m[cl] > 0.5){ coatLum += lum[cl]; coatN++; } }
+    coatLum = coatN ? coatLum / coatN : 0;
     for(var gq = 0; gq < N; gq++){
-      if(m[gq] >= 0.95 || grown[gq] < 0.1) continue;
-      if(personA[gq] > 0.97 || personA[gq] < 0.01) continue; // only the outer rim of the person
-      if(allowed[gq] < 0.02 && personA[gq] > 0.5) continue;    // not into the face/neck
-      if(tieBand && tieBand[gq] > 0.5) continue;
-      var ga = Math.min(1, grown[gq] * 2.5);
+      if(m[gq] >= 0.95) continue;
+      var ga = 0;
+      if(personA[gq] <= 0.97 && personA[gq] >= 0.01 && grown[gq] >= 0.1){
+        // only the outer rim of the person, not into the face/neck or tie
+        if(!(allowed[gq] < 0.02 && personA[gq] > 0.5) && !(tieBand && tieBand[gq] > 0.5)) ga = Math.min(1, grown[gq] * 2.5);
+      } else if(personA[gq] > 0.5 && allowed[gq] > 0.5 && grownWide[gq] >= 0.08 && labs[gq]){
+        var ls = labs[gq], cs = Math.sqrt(ls[1]*ls[1] + ls[2]*ls[2]);
+        if(ls[0] < seedLab[0] + 4 && cs < seedChroma + 12) ga = Math.min(1, grownWide[gq] * 3) * allowed[gq];
+      } else if(personA[gq] > 0.5 && allowed[gq] > 0.5 && grownFar[gq] >= 0.05 && labs[gq] && mLw[gq] < coatLum + 25){
+        // a plain dark patch (the coat in deep shadow beside the shirt/tie)
+        var lp = labs[gq];
+        if(lp[0] < seedLab[0] + 4 && Math.sqrt(lp[1]*lp[1] + lp[2]*lp[2]) < seedChroma + 12) ga = allowed[gq];
+      }
       if(ga > m[gq] && mB[gq] > 0.01){ m[gq] = ga; edge[gq] = 1; edgeL[gq] = lmB[gq] / mB[gq]; }
     }
   }

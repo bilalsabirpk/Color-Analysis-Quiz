@@ -2132,10 +2132,16 @@ function composeStudio(img, W, H){
       actx.restore();
       // everything above the middle of the head, and the neck below the chin
       actx.fillStyle = '#000'; actx.fillRect(cx - rx, 0, rx * 2, Math.max(0, cy));
-      var nw = hw * 0.5;
-      var ng = actx.createLinearGradient(0, sy, 0, sy + hw * 0.3);
+      // the neck: a soft oval under the chin, so no straight seam shows
+      var nrx = hw * 0.3, nry = hw * 0.28;
+      actx.save();
+      actx.translate(cx, sy);
+      actx.scale(1, nry / nrx);
+      var ng = actx.createRadialGradient(0, 0, nrx * 0.35, 0, 0, nrx);
       ng.addColorStop(0, 'rgba(0,0,0,1)'); ng.addColorStop(1, 'rgba(0,0,0,0)');
-      actx.fillStyle = ng; actx.fillRect(cx - nw / 2, sy - 2, nw, hw * 0.3);
+      actx.fillStyle = ng;
+      actx.beginPath(); actx.arc(0, 0, nrx, 0, Math.PI * 2); actx.fill();
+      actx.restore();
     } else {
       var fade = actx.createLinearGradient(0, sy - H*0.03, 0, sy + H*0.03);
       fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
@@ -2145,7 +2151,7 @@ function composeStudio(img, W, H){
     var ad = actx.getImageData(0, 0, W, H).data;
     var allowed = new Float32Array(W * H);
     for(var ai = 0; ai < allowed.length; ai++) allowed[ai] = ad[ai*4 + 3] / 255;
-    matched = recolorGarment(base, allowed, state.clothingSample, state.drapeColor);
+    matched = recolorGarment(base, allowed, state.clothingSample, state.drapeColor, head ? { cx: (hx0 + hx1) / 2, hw: hx1 - hx0, sy: sy } : null);
   }
 
   if(!state.bg) return { canvas: base, matched: matched };
@@ -2186,7 +2192,7 @@ function rgbToLab(r, g, b){
  * point (color-similar, inside the allowed area), fills its small holes
  * (folds, shadows, texture), then paints it so its average color is exactly
  * the chosen color while keeping the folds' light and shadow. */
-function recolorGarment(canvas, allowed, sample, targetHex){
+function recolorGarment(canvas, allowed, sample, targetHex, geo){
   var W = canvas.width, H = canvas.height, N = W * H;
   var ctx = canvas.getContext('2d', { willReadFrequently: true });
   var imgData = ctx.getImageData(0, 0, W, H), data = imgData.data;
@@ -2300,6 +2306,28 @@ function recolorGarment(canvas, allowed, sample, targetHex){
       region[f2] = 1;
     }
   }
+  // A tie is a busy (patterned) band hanging down the middle under the chin.
+  // Only when such a band is there is it kept out; a plain sweater or a
+  // plain shirt front is recolored in full.
+  var tieBand = null;
+  if(geo){
+    var tx0 = Math.max(0, Math.round(geo.cx - geo.hw * 0.2)), tx1 = Math.min(W - 1, Math.round(geo.cx + geo.hw * 0.2));
+    var ty0 = Math.max(0, Math.round(geo.sy)), bs = 0, bn = 0;
+    for(var ty = ty0; ty < H; ty++) for(var tx = tx0; tx <= tx1; tx++){ var ti = ty * W + tx; if(allowed[ti] > 0.5){ bn++; bs += busyArea[ti]; } }
+    if(bn && bs / bn > 0.22){
+      // follow the actual tie: busy pixels in the band, widened a little
+      var tb = new Float32Array(N);
+      for(var ty2 = ty0; ty2 < H; ty2++) for(var tx2 = tx0; tx2 <= tx1; tx2++){ var tj = ty2 * W + tx2; if(busyArea[tj] > 0.5) tb[tj] = 1; }
+      // a tie is solid across: fill each row between its outer edges
+      for(var ry = ty0; ry < H; ry++){
+        var rl = -1, rr = -1;
+        for(var rx = tx0; rx <= tx1; rx++){ if(tb[ry * W + rx]){ if(rl < 0) rl = rx; rr = rx; } }
+        if(rl >= 0 && rr - rl < (tx1 - tx0) * 0.8) for(var rf = rl; rf <= rr; rf++) tb[ry * W + rf] = 1;
+      }
+      tieBand = boxBlur(tb, W, H, Math.max(2, Math.round(W / 120)));
+      for(var tk = 0; tk < N; tk++) tieBand[tk] = tieBand[tk] > 0.3 ? 1 : 0;
+    }
+  }
   // close small holes, keep edges soft, stay inside the allowed area
   var closed = boxBlur(region, W, H, Math.max(3, Math.round(W / 55)));
   var m = new Float32Array(N), count = 0, sumL = 0;
@@ -2307,7 +2335,10 @@ function recolorGarment(canvas, allowed, sample, targetHex){
     var v = Math.max(region[q], clamp((closed[q] - 0.35) / 0.25, 0, 1));
     // filled holes only count when the pixel could be the same fabric in
     // shadow; a white shirt or a patterned tie inside the coat stays as is
-    if(busyArea[q] > 0.5) v = 0; // inside a patterned tie or print
+    if(tieBand && tieBand[q] > 0.5){
+      // inside the tie: only clearly coat-colored, plain pixels change
+      if(busyArea[q] > 0.4 || !labs[q] || dist(labs[q], seedLab) > 12) v = 0;
+    }
     if(!region[q] && v > 0 && labs[q]){
       var lq = labs[q], cq = Math.sqrt(lq[1]*lq[1] + lq[2]*lq[2]);
       if((lq[0] > 70 && cq < 22 && seedLab[0] < 62) || lq[0] - seedLab[0] > 34) v = 0;

@@ -2241,7 +2241,16 @@ function recolorGarment(canvas, allowed, sample, targetHex){
   // lot in lightness). A white shirt and anything skin-like stay out.
   var seedChroma = Math.sqrt(seedLab[1]*seedLab[1] + seedLab[2]*seedLab[2]);
   var neutralSeed = seedChroma < 10;
-  var region = new Float32Array(N);
+  // busy patterns (a striped or checked tie, a printed scarf) are not the
+  // plain garment: measure how much lightness varies around each pixel
+  var lum = new Float32Array(N), lum2 = new Float32Array(N);
+  for(var u = 0; u < N; u++){ var lv = 0.299*data[u*4] + 0.587*data[u*4+1] + 0.114*data[u*4+2]; lum[u] = lv; lum2[u] = lv*lv; }
+  var rT = Math.max(2, Math.round(W / 110));
+  var mL = boxBlur(lum, W, H, rT), mL2 = boxBlur(lum2, W, H, rT);
+  var busy = new Uint8Array(N);
+  for(var u2 = 0; u2 < N; u2++){ if(Math.sqrt(Math.max(0, mL2[u2] - mL[u2]*mL[u2])) > 18) busy[u2] = 1; }
+  var busyArea = boxBlur(Float32Array.from(busy), W, H, rT * 4);
+  var region = new Float32Array(N), regionN = 0, allowedN = 0;
   for(var j = 0; j < N; j++){
     if(allowed[j] < 0.5) continue;
     var lab = labs[j];
@@ -2261,6 +2270,32 @@ function recolorGarment(canvas, allowed, sample, targetHex){
       dC = Math.sqrt(da*da + db*db);
       if(dC < 20 + Math.min(10, seedChroma * 0.25)) region[j] = 1;
     }
+    // the same fabric in shadow or in a highlight loses or gains chroma:
+    // keep pixels that are on the garment's hue line or close to neutral
+    if(!region[j]){
+      var along = neutralSeed ? 0 : (lab[1]*seedLab[1] + lab[2]*seedLab[2]) / (seedChroma || 1);
+      var perp = neutralSeed ? ch : Math.sqrt(Math.max(0, ch*ch - along*along));
+      var dl = lab[0] - seedLab[0];
+      if(perp < 14 && along > -6 && along < seedChroma * 1.8 + 12 && dl < 24) region[j] = 1;
+      else if(ch < 16 && dl < 18 && lab[0] < 62) region[j] = 1; // dark, almost neutral cloth
+    }
+    if(region[j]) regionN++;
+    allowedN++;
+  }
+  // still only a small part of what is below the chin? then the garment is
+  // everything there except a light shirt and skin
+  if(allowedN && regionN / allowedN < 0.5){
+    for(var f2 = 0; f2 < N; f2++){
+      if(allowed[f2] < 0.5 || region[f2]) continue;
+      var lf = labs[f2], cf = Math.sqrt(lf[1]*lf[1] + lf[2]*lf[2]);
+      if(lf[0] > 70 && cf < 26) continue;
+      if(lf[0] - seedLab[0] > 34) continue;
+      if(skinLab){
+        var dS2 = Math.sqrt((lf[1]-skinLab[1])*(lf[1]-skinLab[1]) + (lf[2]-skinLab[2])*(lf[2]-skinLab[2]) + 0.3*(lf[0]-skinLab[0])*(lf[0]-skinLab[0]));
+        if(dS2 < 9) continue;
+      }
+      region[f2] = 1;
+    }
   }
   // close small holes, keep edges soft, stay inside the allowed area
   var closed = boxBlur(region, W, H, Math.max(3, Math.round(W / 55)));
@@ -2269,6 +2304,7 @@ function recolorGarment(canvas, allowed, sample, targetHex){
     var v = Math.max(region[q], clamp((closed[q] - 0.35) / 0.25, 0, 1));
     // filled holes only count when the pixel could be the same fabric in
     // shadow; a white shirt or a patterned tie inside the coat stays as is
+    if(busyArea[q] > 0.5) v = 0; // inside a patterned tie or print
     if(!region[q] && v > 0 && labs[q]){
       var lq = labs[q], cq = Math.sqrt(lq[1]*lq[1] + lq[2]*lq[2]);
       if((lq[0] > 70 && cq < 22 && seedLab[0] < 62) || lq[0] - seedLab[0] > 34) v = 0;

@@ -81,14 +81,15 @@ export default function HairColorFinder({ id = 'hair-color-finder', heading = 'F
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>{heading}</h2>
-          <p>Six quick questions about your natural coloring. Answer in daylight.</p>
-        </div>
-
-        <SeasonShortcut id={`${uid}-season`} value={picked} onPick={fromSeason} />
         <QuizForm
           key={formKey}
+          heading={heading}
+          headingId={`${uid}-heading`}
+          intro="Six quick questions about your natural coloring. Answer in daylight."
+          icon="hair"
+          quizLabel="Hair color quiz"
+          swatches={['#3B2A20', '#6B4226', '#A0522D', '#C68E3F', '#E6C27A']}
+          aside={<SeasonShortcut id={`${uid}-season`} value={picked} onPick={fromSeason} />}
           idBase={uid}
           questions={QUESTIONS}
           submitLabel="Show My Hair Colors"

@@ -113,13 +113,14 @@ export default function JewelryTest({ id = 'jewelry-test', heading = 'Take the G
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>{heading}</h2>
-          <p>Six quick questions about your natural coloring. Answer in daylight.</p>
-        </div>
-
         <QuizForm
           key={formKey}
+          heading={heading}
+          headingId={`${uid}-heading`}
+          intro="Six quick questions about your natural coloring. Answer in daylight."
+          icon="ring"
+          quizLabel="Jewelry quiz"
+          swatches={['#D4AF37', '#C0C0C0', '#B76E79', '#E5E4E2', '#CD7F32']}
           idBase={uid}
           questions={QUESTIONS}
           submitLabel="Gold or Silver?"

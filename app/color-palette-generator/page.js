@@ -194,6 +194,8 @@ export default function ColorPaletteGeneratorPage() {
       prose={PROSE}
       faqs={FAQS}
       faqHeading="Color Palette Generator: Quick Answers"
+      heroArtVariant="palette"
+      heroChecks={['Free, no sign-up', 'Lock colors you like', 'Copy hex codes or download PNG', 'Seasonal palettes built in']}
       idPrefix="pg"
     />
   );

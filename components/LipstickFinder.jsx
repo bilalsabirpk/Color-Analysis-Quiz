@@ -65,14 +65,15 @@ export default function LipstickFinder({ id = 'lipstick-finder', heading = 'Find
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>{heading}</h2>
-          <p>Five quick questions. Answer in daylight, without makeup if you can.</p>
-        </div>
-
-        <SeasonShortcut id={`${uid}-season`} value={picked} onPick={fromSeason} />
         <QuizForm
           key={formKey}
+          heading={heading}
+          headingId={`${uid}-heading`}
+          intro="Five quick questions. Answer in daylight, without makeup if you can."
+          icon="lipstick"
+          quizLabel="Lipstick quiz"
+          swatches={['#C8102E', '#B3446C', '#D47A95', '#B5532A', '#8B3A3A']}
+          aside={<SeasonShortcut id={`${uid}-season`} value={picked} onPick={fromSeason} />}
           idBase={uid}
           questions={QUESTIONS}
           submitLabel="Show My Lipstick Shades"

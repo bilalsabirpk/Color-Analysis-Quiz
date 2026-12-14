@@ -75,6 +75,8 @@ export default function ColorCheckerPage() {
       }}
       faqs={FAQS}
       faqHeading="Color Checker FAQ"
+      heroArtVariant="palette"
+      heroChecks={['Free, no sign-up', 'Any color or hex code', 'All 12 seasons', 'Instant answer']}
       idPrefix="dcs"
     />
   );

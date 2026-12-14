@@ -68,13 +68,14 @@ export default function ContrastTest({ id = 'contrast-test', heading = 'Take the
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>{heading}</h2>
-          <p>Five quick questions about your natural coloring (not dyed hair).</p>
-        </div>
-
         <QuizForm
           key={formKey}
+          heading={heading}
+          headingId={`${uid}-heading`}
+          intro="Five quick questions about your natural coloring (not dyed hair)."
+          icon="contrast"
+          quizLabel="Contrast quiz"
+          swatches={['#111827', '#4B5563', '#9CA3AF', '#E5E7EB', '#F9FAFB']}
           idBase={uid}
           questions={QUESTIONS}
           submitLabel="Show My Contrast Level"

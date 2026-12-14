@@ -127,13 +127,14 @@ export default function FoundationFinder({ id = 'foundation-finder', heading = '
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>{heading}</h2>
-          <p>Five quick questions. Answer in daylight with a bare face.</p>
-        </div>
-
         <QuizForm
           key={formKey}
+          heading={heading}
+          headingId={`${uid}-heading`}
+          intro="Five quick questions. Answer in daylight with a bare face."
+          icon="foundation"
+          quizLabel="Foundation quiz"
+          swatches={['#F3D4C3', '#E8BFA4', '#C99877', '#A8714F', '#6F4430']}
           idBase={uid}
           questions={QUESTIONS}
           submitLabel="Show My Foundation Undertone"

@@ -3,7 +3,10 @@ import { siteConfig } from '@/lib/site-config';
 import FaqAccordion from '@/components/FaqAccordion';
 import RelatedTools from '@/components/RelatedTools';
 import RatingBox from '@/components/RatingBox';
-import ToolGuide, { guideFaqs } from '@/components/ToolGuide';
+import ToolGuide, { guideFaqs, guideAnchor, guideHeadingId } from '@/components/ToolGuide';
+import ToolHeroArt from '@/components/ToolHeroArt';
+import { TOOL_GUIDES } from '@/lib/tool-guides';
+import { TOOL_RELATED_GUIDES } from '@/lib/tool-related-guides';
 import PageToc from '@/components/PageToc';
 import { PIN_IMAGES } from '@/lib/tools';
 import Icon from '@/components/Icon';
@@ -14,6 +17,9 @@ import Icon from '@/components/Icon';
 //
 // Section backgrounds alternate: tool + rating (alt-bg) → cards → prose
 // (alt-bg) → guide → FAQ (alt-bg) → related.
+
+const UPDATED = 'December 2026';
+const DEFAULT_CHECKS = ['Free, no sign-up', 'No photo needed', 'Hex codes for every shade', 'Answers stay on your device'];
 
 export default function ToolPage({
   path,
@@ -41,7 +47,32 @@ export default function ToolPage({
   heroMeta,
   discover,
   toc,
+  split = true,
+  heroArtVariant,
 }) {
+  // Defaults for the split layout, built from what the page already has.
+  if (split) {
+    const guide = TOOL_GUIDES[path];
+    heroChecks = heroChecks || DEFAULT_CHECKS;
+    heroArt = heroArt || <ToolHeroArt icon={eyebrowIcon} variant={heroArtVariant} swatches={(cards?.items || []).flatMap((c) => c.swatches || [])} />;
+    heroMeta = heroMeta || (
+      <>
+        Free tool by {siteConfig.name} · Updated {UPDATED} ·{' '}
+        <a href={guide ? `#${guideHeadingId(path)}` : `#${idPrefix}-faq`}>How it works</a>
+      </>
+    );
+    discover = discover || (TOOL_RELATED_GUIDES[path] || []).slice(0, 5).map(([slug, label]) => ({ href: `/guides/${slug}`, label }));
+    if (!discover.length) discover = null;
+    toc =
+      toc ||
+      [
+        cards && { id: `${idPrefix}-cards`, label: cards.heading },
+        prose && { id: `${idPrefix}-how`, label: prose.heading },
+        guide && { id: guideHeadingId(path), label: guide.heading },
+        ...(guide ? guide.blocks.filter((b) => b.type === 'h2' || b.type === 'h3').slice(0, 4).map((b) => ({ id: guideAnchor(b.text), label: b.text })) : []),
+        { id: `${idPrefix}-faq`, label: 'FAQ' },
+      ].filter(Boolean);
+  }
   faqs = [...faqs, ...guideFaqs(path)];
   const url = `${siteConfig.url}${path}`;
   const jsonLd = [
@@ -184,7 +215,7 @@ export default function ToolPage({
           </div>
         </section>
 
-        {tool}
+        {heroArt ? <div className="tp-tool">{tool}</div> : tool}
         <section className="alt-bg rating-section" aria-label="Rate this tool">
           <div className="container">
             <RatingBox tool={path} />

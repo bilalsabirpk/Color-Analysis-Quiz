@@ -13,6 +13,9 @@ import { BLUSH, EYESHADOW, HIJAB } from '@/lib/shade-data';
 const KINDS = {
   blush: {
     noun: 'blush',
+    icon: 'blush',
+    quizLabel: 'Blush quiz',
+    swatches: ['#F2A7A0', '#E07A8A', '#D4A07A', '#C8102E', '#B3446C'],
     submit: 'Show My Blush Shades',
     groups: (d) => [['Best blush shades', d.shades]],
     side: (d) => [
@@ -23,6 +26,9 @@ const KINDS = {
   },
   eyeshadow: {
     noun: 'eyeshadow',
+    icon: 'eye',
+    quizLabel: 'Eyeshadow quiz',
+    swatches: ['#8B6F5A', '#C19A6B', '#2E8B7A', '#4B3F72', '#B5532A'],
     submit: 'Show My Eyeshadow Colors',
     groups: (d) => [
       ['Everyday neutrals', d.neutrals],
@@ -33,6 +39,9 @@ const KINDS = {
   },
   hijab: {
     noun: 'hijab',
+    icon: 'person',
+    quizLabel: 'Hijab color quiz',
+    swatches: ['#1B2A4A', '#D47A95', '#3E8E8A', '#C19A6B', '#6D0F2A'],
     submit: 'Show My Hijab Colors',
     groups: (d) => [
       ['Everyday hijab colors', d.everyday],
@@ -85,14 +94,15 @@ export default function SeasonShadeFinder({ kind, id, heading, className = 'alt-
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>{heading}</h2>
-          <p>Four quick questions. Answer in daylight, without makeup if you can.</p>
-        </div>
-
-        <SeasonShortcut id={`${uid}-season`} value={picked} onPick={fromSeason} />
         <QuizForm
           key={formKey}
+          heading={heading}
+          headingId={`${uid}-heading`}
+          intro="Four quick questions. Answer in daylight, without makeup if you can."
+          icon={cfg.icon}
+          quizLabel={cfg.quizLabel}
+          swatches={cfg.swatches}
+          aside={<SeasonShortcut id={`${uid}-season`} value={picked} onPick={fromSeason} />}
           idBase={uid}
           questions={SEASON_QUESTIONS}
           submitLabel={cfg.submit}

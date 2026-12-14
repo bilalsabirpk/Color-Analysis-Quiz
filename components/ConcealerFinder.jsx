@@ -69,13 +69,14 @@ export default function ConcealerFinder({ id = 'concealer-finder', heading = 'Fi
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>{heading}</h2>
-          <p>Six quick questions. Answer in daylight with a bare face.</p>
-        </div>
-
         <QuizForm
           key={formKey}
+          heading={heading}
+          headingId={`${uid}-heading`}
+          intro="Six quick questions. Answer in daylight with a bare face."
+          icon="eyedropper"
+          quizLabel="Concealer quiz"
+          swatches={['#F3D4C3', '#E8BFA4', '#F2B8A0', '#C99877', '#B9C99A']}
           idBase={uid}
           questions={QUESTIONS}
           submitLabel="Show My Concealer Shade"

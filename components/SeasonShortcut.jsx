@@ -15,7 +15,7 @@ export default function SeasonShortcut({ id, value, onPick }) {
           </option>
         ))}
       </select>
-      <span className="tf-or">or answer the questions below</span>
+      <span className="tf-or">or answer the quiz questions</span>
     </div>
   );
 }

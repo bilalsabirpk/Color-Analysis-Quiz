@@ -16,10 +16,15 @@ function rich(text) {
   );
 }
 
+// Stable anchor for a heading inside a tool guide ("On this page" links).
+export function guideAnchor(text) {
+  return `tg-${text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}
+
 export default function ToolGuide({ path, className = '' }) {
   const guide = TOOL_GUIDES[path];
   if (!guide) return null;
-  const headingId = `guide-${path.replace(/\W+/g, '')}`;
+  const headingId = guideHeadingId(path);
   const linkedText = JSON.stringify(guide.blocks);
   const readNext = (TOOL_RELATED_GUIDES[path] || []).filter(([slug]) => !linkedText.includes(`(/guides/${slug})`));
 
@@ -28,8 +33,8 @@ export default function ToolGuide({ path, className = '' }) {
       <div className="container prose tool-guide">
         <h2 id={headingId}>{guide.heading}</h2>
         {guide.blocks.map((b, i) => {
-          if (b.type === 'h2') return <h2 key={i}>{b.text}</h2>;
-          if (b.type === 'h3') return <h3 key={i}>{b.text}</h3>;
+          if (b.type === 'h2') return <h2 key={i} id={guideAnchor(b.text)}>{b.text}</h2>;
+          if (b.type === 'h3') return <h3 key={i} id={guideAnchor(b.text)}>{b.text}</h3>;
           if (b.type === 'p') return <p key={i}>{rich(b.text)}</p>;
           if (b.type === 'ul' || b.type === 'ol') {
             const List = b.type;
@@ -89,6 +94,10 @@ export default function ToolGuide({ path, className = '' }) {
       </div>
     </section>
   );
+}
+
+export function guideHeadingId(path) {
+  return `guide-${path.replace(/\W+/g, '')}`;
 }
 
 // Extra FAQs for a tool page, merged into its FAQ list and FAQPage schema.

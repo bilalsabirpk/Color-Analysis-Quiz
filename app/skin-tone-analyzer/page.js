@@ -29,6 +29,60 @@ const CARDS = {
   ],
 };
 
+// Hero illustration: a portrait with the cheek sample point, next to a
+// small result panel (depth swatches and a cool-to-warm meter). Decorative.
+function HeroArt() {
+  const depths = ['#F3D4C3', '#E8BFA4', '#C99877', '#A8714F', '#6F4430'];
+  return (
+    <svg className="sta-hero-svg" viewBox="0 0 440 300" role="img" aria-label="Illustration: a face with a sample point on the cheek, next to skin tone swatches and an undertone meter">
+      <rect x="1" y="1" width="438" height="298" rx="22" className="sta-art-card" />
+      <rect x="22" y="24" width="188" height="252" rx="18" className="sta-art-photo" />
+      <path d="M48 276c6-44 32-66 68-66s62 22 68 66" className="sta-art-shirt" />
+      <path d="M102 196v18M130 196v18" className="sta-art-line" />
+      <ellipse cx="116" cy="140" rx="48" ry="60" className="sta-art-skin" />
+      <path d="M64 140c-6-46 20-74 52-74s60 26 52 74c-4-15-12-26-23-32-15 13-42 17-65 11-8 4-14 11-16 21z" className="sta-art-hair" />
+      <circle cx="98" cy="142" r="3.8" className="sta-art-ink" />
+      <circle cx="134" cy="142" r="3.8" className="sta-art-ink" />
+      <path d="M114 148c-2 8-4 14 2 15" className="sta-art-line" />
+      <path d="M104 176c7 5 17 5 24 0" className="sta-art-line" />
+      <circle cx="90" cy="162" r="12" className="sta-art-target" />
+      <circle cx="90" cy="162" r="3" className="sta-art-dot" />
+      <rect x="230" y="24" width="188" height="252" rx="18" className="sta-art-panel" />
+      <rect x="248" y="44" width="92" height="10" rx="5" className="sta-art-bar" />
+      <rect x="248" y="62" width="140" height="8" rx="4" className="sta-art-bar sta-art-bar-soft" />
+      {depths.map((c, i) => (
+        <rect key={c} x={248 + i * 31} y="88" width="25" height="25" rx="8" fill={c} className={i === 2 ? 'sta-art-pick' : undefined} />
+      ))}
+      <rect x="248" y="134" width="152" height="10" rx="5" className="sta-art-meter" />
+      <circle cx="356" cy="139" r="8" className="sta-art-knob" />
+      <rect x="248" y="166" width="70" height="8" rx="4" className="sta-art-bar sta-art-bar-soft" />
+      {['#F27E63', '#D4A017', '#2E8B7A', '#B5532A', '#6B7A2E'].map((c, i) => (
+        <circle key={c} cx={262 + i * 31} cy="200" r="12" fill={c} />
+      ))}
+      <rect x="248" y="232" width="152" height="26" rx="13" className="sta-art-btn" />
+    </svg>
+  );
+}
+
+const HERO_CHECKS = ['Free, no sign-up', 'Photo never leaves your device', 'Skin depth and undertone', 'Colors and jewelry metal', 'Works without a photo too'];
+
+const DISCOVER = [
+  { href: '/undertone-test', label: 'Undertone test: six quick questions' },
+  { href: '/guides/how-to-find-your-skin-tone', label: 'How to find your skin tone' },
+  { href: '/guides/skin-tone-chart', label: 'Skin tone chart with hex codes' },
+  { href: '/guides/skin-undertone-chart', label: 'Skin undertone chart' },
+  { href: '/foundation-undertone-finder', label: 'Foundation undertone finder' },
+];
+
+const TOC = [
+  { id: 'sta-cards', label: 'Skin tone vs undertone' },
+  { id: 'sta-how', label: 'Photo tips' },
+  { id: 'guide-skintoneanalyzer', label: 'How the analyzer works' },
+  { id: 'tg-from-color-to-skin-tone', label: 'From color to skin tone' },
+  { id: 'tg-why-photos-can-mislead', label: 'Why photos can mislead' },
+  { id: 'sta-faq', label: 'FAQ' },
+];
+
 const FAQS = [
   { q: 'How do I find my skin tone?', a: 'Look at your skin in daylight without makeup, ideally on your cheek or inner wrist. Its lightness is your skin tone (fair to deep) and its underlying color is your undertone. The analyzer above reads both from a photo or a color you pick.' },
   { q: 'Is my photo uploaded anywhere?', a: 'No. The photo is opened and analyzed inside your browser and is never sent to a server or stored.' },
@@ -49,8 +103,13 @@ export default function SkinToneAnalyzerPage() {
       eyebrow="Free skin tone analyzer"
       h1="Skin Tone Analyzer:"
       h1Accent="Find Your Skin Tone and Undertone"
-      lead="Upload a selfie and tap your cheek, or pick your skin color, to see your skin depth, your likely undertone and the colors that suit you. Everything runs on your device."
+      lead="Upload a selfie and tap your cheek, or answer two quick questions, to see your skin depth, your likely undertone and the colors that suit you. Everything runs on your device."
       alt={<>No photo? Take the <Link href="/undertone-test">six-question undertone test</Link> instead, or read <Link href="/guides/how-to-find-your-skin-tone">how to find your skin tone</Link>.</>}
+      heroChecks={HERO_CHECKS}
+      heroArt={<HeroArt />}
+      heroMeta={<>Free tool by Color Analysis Quiz · Updated December 2026 · <a href="#guide-skintoneanalyzer">How it works</a></>}
+      discover={DISCOVER}
+      toc={TOC}
       tool={<SkinToneAnalyzer />}
       cards={CARDS}
       prose={{

@@ -6,6 +6,9 @@ import FaqAccordion from '@/components/FaqAccordion';
 import RelatedTools from '@/components/RelatedTools';
 import ToolGuide, { guideFaqs } from '@/components/ToolGuide';
 import Icon from '@/components/Icon';
+import ToolHeroArt from '@/components/ToolHeroArt';
+import { DiscoverMore, ToolDoc, ToolMeta, guideToc, relatedGuideLinks } from '@/components/ToolPage';
+import { guideHeadingId } from '@/components/ToolGuide';
 
 // One page with all 12 seasonal color palettes (hex codes as real text),
 // built from the sub-season guides so it never drifts from them. Targets
@@ -98,6 +101,8 @@ const BASE_FAQS = [
 
 const FAQS = [...BASE_FAQS, ...guideFaqs('/seasonal-color-palettes')];
 
+const TOC = [{ id: 'scpUseHeading', label: 'How to use a palette' }, ...guideToc(PATH, 2), { id: 'scpFaqHeading', label: 'FAQ' }];
+
 export default function SeasonalPalettesPage() {
   const url = `${siteConfig.url}${PATH}`;
   const all = FAMILIES.flatMap((f) => f.slugs.map(season));
@@ -145,29 +150,46 @@ export default function SeasonalPalettesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <main id="main">
-        <section className="page-hero">
-          <div className="container">
-            <nav aria-label="Breadcrumb" className="breadcrumb-nav">
-              <Link href="/">Home</Link> / <span aria-current="page">Seasonal Color Palettes</span>
-            </nav>
-            <span className="eyebrow"><Icon name="palette" size={16} /> 12 season color analysis</span>
-            <h1>
-              Seasonal Color Palettes: <span className="grad-text">All 12 Seasons with Hex Codes</span>
-            </h1>
-            <p className="lead">
-              Every palette of the 12-season color analysis system on one page, with 12 shades
-              and hex codes for each season. Open a season for its full guide, outfit ideas
-              and makeup palette.
-            </p>
-            <p className="wsai-alt">
-              Don&apos;t know your season yet?{' '}
-              <Link href="/#quiz">Find it with the free photo color analysis</Link> or the{' '}
-              <Link href="/what-season-am-i">six-question quiz</Link>. Want the traits side by side? See the{' '}
-              <Link href="/guides/color-analysis-seasons-chart">color analysis seasons chart</Link>.
-            </p>
+        <section className="page-hero page-hero-split">
+          <div className="container tp-hero-grid">
+            <div className="tp-hero-text">
+              <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+                <Link href="/">Home</Link> / <span aria-current="page">Seasonal Color Palettes</span>
+              </nav>
+              <span className="eyebrow"><Icon name="palette" size={16} /> 12 season color analysis</span>
+              <h1>
+                Seasonal Color Palettes: <span className="grad-text">All 12 Seasons with Hex Codes</span>
+              </h1>
+              <p className="lead">
+                Every palette of the 12-season color analysis system on one page, with 12 shades
+                and hex codes for each season. Open a season for its full guide, outfit ideas
+                and makeup palette.
+              </p>
+              <ul className="tp-checks">
+                {['All 12 seasons', 'Hex codes for every color', 'Best and worst colors', 'Free, no sign-up'].map((c) => (
+                  <li key={c}>
+                    <Icon name="check" size={16} />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+              <p className="wsai-alt">
+                Don&apos;t know your season yet?{' '}
+                <Link href="/#quiz">Find it with the free photo color analysis</Link> or the{' '}
+                <Link href="/what-season-am-i">six-question quiz</Link>. Want the traits side by side? See the{' '}
+                <Link href="/guides/color-analysis-seasons-chart">color analysis seasons chart</Link>.
+              </p>
+              <p className="tp-meta">
+                <ToolMeta guideHref={`#${guideHeadingId(PATH)}`} />
+              </p>
+            </div>
+            <div className="tp-hero-art">
+              <ToolHeroArt icon="palettes" variant="palette" swatches={['#F27E63', '#A99BC9', '#B5532A', '#1B2A4A', '#3E8E8A']} />
+            </div>
           </div>
         </section>
 
+        <div className="tp-tool tp-families">
         {FAMILIES.map((f, fi) => (
           <section key={f.name} className={fi % 2 ? '' : 'alt-bg'} aria-labelledby={`fam-${f.name}`}>
             <div className="container">
@@ -208,38 +230,43 @@ export default function SeasonalPalettesPage() {
             </div>
           </section>
         ))}
+        </div>
 
-        <section className="alt-bg" aria-labelledby="scpUseHeading">
-          <div className="container prose">
-            <h2 id="scpUseHeading">How to Use a Seasonal Color Palette</h2>
-            <p>
-              Wear your palette colors closest to your face: tops, scarves, collars, glasses and
-              makeup. Colors further away, like trousers and shoes, matter less. When you shop
-              online, compare the product color with the hex codes above, because photos often
-              look brighter or warmer than the real thing.
-            </p>
-            <p>
-              To build outfits, pick one color from your palette and use the{' '}
-              <Link href="/color-harmony-generator">color harmony generator</Link> to find colors
-              that go with it. If you are between two seasons, the{' '}
-              <Link href="/undertone-test">undertone test</Link> and the comparison guides, such
-              as <Link href="/guides/soft-summer-vs-soft-autumn">Soft Summer vs Soft Autumn</Link>,
-              can help you decide. For lipstick, blush and eyeshadow shades, see the{' '}
-              <Link href="/makeup-color-palettes">makeup color palettes for all 12 seasons</Link>.
-            </p>
-          </div>
-        </section>
+        <DiscoverMore items={relatedGuideLinks(PATH)} id="scp-discover" />
 
-        <ToolGuide path="/seasonal-color-palettes" />
-
-        <section className="alt-bg" aria-labelledby="scpFaqHeading">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="scpFaqHeading">Seasonal Color Palettes FAQ</h2>
+        <ToolDoc toc={TOC} labelId="scp-toc">
+          <section className="alt-bg" aria-labelledby="scpUseHeading">
+            <div className="container prose">
+              <h2 id="scpUseHeading">How to Use a Seasonal Color Palette</h2>
+              <p>
+                Wear your palette colors closest to your face: tops, scarves, collars, glasses and
+                makeup. Colors further away, like trousers and shoes, matter less. When you shop
+                online, compare the product color with the hex codes above, because photos often
+                look brighter or warmer than the real thing.
+              </p>
+              <p>
+                To build outfits, pick one color from your palette and use the{' '}
+                <Link href="/color-harmony-generator">color harmony generator</Link> to find colors
+                that go with it. If you are between two seasons, the{' '}
+                <Link href="/undertone-test">undertone test</Link> and the comparison guides, such
+                as <Link href="/guides/soft-summer-vs-soft-autumn">Soft Summer vs Soft Autumn</Link>,
+                can help you decide. For lipstick, blush and eyeshadow shades, see the{' '}
+                <Link href="/makeup-color-palettes">makeup color palettes for all 12 seasons</Link>.
+              </p>
             </div>
-            <FaqAccordion items={FAQS} idPrefix="scp" headingLevel="h3" />
-          </div>
-        </section>
+          </section>
+
+          <ToolGuide path="/seasonal-color-palettes" />
+
+          <section className="alt-bg" aria-labelledby="scpFaqHeading">
+            <div className="container">
+              <div className="section-head">
+                <h2 id="scpFaqHeading">Seasonal Color Palettes FAQ</h2>
+              </div>
+              <FaqAccordion items={FAQS} idPrefix="scp" headingLevel="h3" />
+            </div>
+          </section>
+        </ToolDoc>
 
         <RelatedTools current="/seasonal-color-palettes" />
       </main>

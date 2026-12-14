@@ -6,6 +6,9 @@ import RelatedTools from '@/components/RelatedTools';
 import RatingBox from '@/components/RatingBox';
 import ToolGuide, { guideFaqs } from '@/components/ToolGuide';
 import Icon from '@/components/Icon';
+import ToolHeroArt from '@/components/ToolHeroArt';
+import { DiscoverMore, ToolDoc, ToolMeta, guideToc, relatedGuideLinks } from '@/components/ToolPage';
+import { guideHeadingId } from '@/components/ToolGuide';
 
 // Tool page for "color harmony generator" / "what colors go together"
 // searches. The homepage version also recolors your own photo; this page
@@ -65,6 +68,8 @@ const BASE_FAQS = [
 
 const FAQS = [...BASE_FAQS, ...guideFaqs('/color-harmony-generator')];
 
+const TOC = [{ id: 'outfitHeading', label: 'Color harmonies in outfits' }, { id: 'seasonHeading', label: 'Harmony and your season' }, ...guideToc(PATH), { id: 'chFaqHeading', label: 'FAQ' }];
+
 export default function ColorHarmonyPage() {
   const url = `${siteConfig.url}${PATH}`;
   const jsonLd = [
@@ -105,80 +110,102 @@ export default function ColorHarmonyPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <main id="main">
-        <section className="page-hero">
-          <div className="container">
-            <nav aria-label="Breadcrumb" className="breadcrumb-nav">
-              <Link href="/">Home</Link> / <span aria-current="page">Color Harmony Generator</span>
-            </nav>
-            <span className="eyebrow"><Icon name="palette" size={16} /> Free color wheel tool</span>
-            <h1>
-              Color Harmony Generator: <span className="grad-text">Find Colors That Go Together</span>
-            </h1>
-            <p className="lead">
-              Choose any color and instantly see six color harmonies from the color wheel, each
-              with hex codes you can copy for outfits, makeup or design.
-            </p>
-            <p className="wsai-alt">
-              Want to see a color on yourself?{' '}
-              <Link href="/#harmony">Try it on your own photo</Link>. Need a full 3–8 color
-              palette you can lock and download? Use the{' '}
-              <Link href="/color-palette-generator">color palette generator</Link>.
-            </p>
+        <section className="page-hero page-hero-split">
+          <div className="container tp-hero-grid">
+            <div className="tp-hero-text">
+              <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+                <Link href="/">Home</Link> / <span aria-current="page">Color Harmony Generator</span>
+              </nav>
+              <span className="eyebrow"><Icon name="palette" size={16} /> Free color wheel tool</span>
+              <h1>
+                Color Harmony Generator: <span className="grad-text">Find Colors That Go Together</span>
+              </h1>
+              <p className="lead">
+                Choose any color and instantly see six color harmonies from the color wheel, each
+                with hex codes you can copy for outfits, makeup or design.
+              </p>
+              <ul className="tp-checks">
+                {['Free, no sign-up', 'Six color harmonies', 'Copy any hex code', 'Season match for each color'].map((c) => (
+                  <li key={c}>
+                    <Icon name="check" size={16} />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+              <p className="wsai-alt">
+                Want to see a color on yourself?{' '}
+                <Link href="/#harmony">Try it on your own photo</Link>. Need a full 3–8 color
+                palette you can lock and download? Use the{' '}
+                <Link href="/color-palette-generator">color palette generator</Link>.
+              </p>
+              <p className="tp-meta">
+                <ToolMeta guideHref={`#${guideHeadingId(PATH)}`} />
+              </p>
+            </div>
+            <div className="tp-hero-art">
+              <ToolHeroArt icon="palette" variant="palette" swatches={['#1B2A4A', '#3E8E8A', '#F27E63', '#D4A017', '#F3D4C3']} />
+            </div>
           </div>
         </section>
 
-        <HarmonyGenerator />
+        <div className="tp-tool">
+          <HarmonyGenerator />
+        </div>
         <section className="alt-bg rating-section" aria-label="Rate this tool">
           <div className="container">
             <RatingBox tool="/color-harmony-generator" />
           </div>
         </section>
 
-        <section aria-labelledby="outfitHeading">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="outfitHeading">How to Use Color Harmonies in Outfits</h2>
-              <p>The same rules designers use, applied to what you wear.</p>
-            </div>
-            <div className="wsai-best">
-              {OUTFITS.map((o) => (
-                <div key={o.name} className="wsai-best-card">
-                  <h3>{o.name}</h3>
-                  <p>{o.tip}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <DiscoverMore items={relatedGuideLinks(PATH)} id="chg-discover" />
 
-        <section className="alt-bg" aria-labelledby="seasonHeading">
-          <div className="container prose">
-            <h2 id="seasonHeading">Color Harmony and Your Color Season</h2>
-            <p>
-              A harmony tells you which colors go together; your color season tells you which
-              of those colors go with <em>you</em>. Start from a shade in your own palette (the
-              season buttons above are a quick way to do that) and keep the harmony colors
-              that are close to your palette.
-            </p>
-            <p>
-              Not sure of your season yet? Take the <Link href="/#quiz">free photo color analysis</Link>{' '}
-              or the <Link href="/what-season-am-i">what season am I quiz</Link>, check your{' '}
-              <Link href="/undertone-test">undertone</Link>, and browse all{' '}
-              <Link href="/seasonal-color-palettes">12 seasonal color palettes</Link>.
-            </p>
-          </div>
-        </section>
-
-        <ToolGuide path="/color-harmony-generator" />
-
-        <section className="alt-bg" aria-labelledby="chFaqHeading">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="chFaqHeading">Color Harmony FAQ</h2>
+        <ToolDoc toc={TOC} labelId="chg-toc">
+          <section aria-labelledby="outfitHeading">
+            <div className="container">
+              <div className="section-head">
+                <h2 id="outfitHeading">How to Use Color Harmonies in Outfits</h2>
+                <p>The same rules designers use, applied to what you wear.</p>
+              </div>
+              <div className="wsai-best">
+                {OUTFITS.map((o) => (
+                  <div key={o.name} className="wsai-best-card">
+                    <h3>{o.name}</h3>
+                    <p>{o.tip}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-            <FaqAccordion items={FAQS} idPrefix="chg" headingLevel="h3" />
-          </div>
-        </section>
+          </section>
+
+          <section className="alt-bg" aria-labelledby="seasonHeading">
+            <div className="container prose">
+              <h2 id="seasonHeading">Color Harmony and Your Color Season</h2>
+              <p>
+                A harmony tells you which colors go together; your color season tells you which
+                of those colors go with <em>you</em>. Start from a shade in your own palette (the
+                season buttons above are a quick way to do that) and keep the harmony colors
+                that are close to your palette.
+              </p>
+              <p>
+                Not sure of your season yet? Take the <Link href="/#quiz">free photo color analysis</Link>{' '}
+                or the <Link href="/what-season-am-i">what season am I quiz</Link>, check your{' '}
+                <Link href="/undertone-test">undertone</Link>, and browse all{' '}
+                <Link href="/seasonal-color-palettes">12 seasonal color palettes</Link>.
+              </p>
+            </div>
+          </section>
+
+          <ToolGuide path="/color-harmony-generator" />
+
+          <section className="alt-bg" aria-labelledby="chFaqHeading">
+            <div className="container">
+              <div className="section-head">
+                <h2 id="chFaqHeading">Color Harmony FAQ</h2>
+              </div>
+              <FaqAccordion items={FAQS} idPrefix="chg" headingLevel="h3" />
+            </div>
+          </section>
+        </ToolDoc>
 
         <RelatedTools current="/color-harmony-generator" />
       </main>

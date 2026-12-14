@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import QuizForm from '@/components/QuizForm';
 
 // Standalone skin undertone test for /undertone-test: six undertone-only
 // questions → warm / cool / neutral (+ an olive hint). Pure client-side
@@ -114,13 +115,14 @@ function score(answers) {
   return { undertone, meter, olive };
 }
 
-export default function UndertoneTest({ id = 'undertone-quiz', heading = 'Take the Undertone Test', className = 'alt-bg', newTab = false } = {}) {
+export default function UndertoneTest({ id = 'undertone-quiz', heading = 'Take the Undertone Test', className = 'alt-bg', newTab = false, split = false } = {}) {
   // Inside an embed iframe, links open in a new tab instead of inside the widget.
   const ext = newTab ? { target: '_blank', rel: 'noopener' } : {};
   const uid = useId();
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
   const resultRef = useRef(null);
+  const [formKey, setFormKey] = useState(0);
 
   const answered = Object.keys(answers).length;
   const total = QUESTIONS.length;
@@ -141,6 +143,7 @@ export default function UndertoneTest({ id = 'undertone-quiz', heading = 'Take t
   function reset() {
     setAnswers({});
     setResult(null);
+    setFormKey((k) => k + 1);
     requestAnimationFrame(() =>
       document.getElementById(`${uid}-q0`)?.querySelector('input')?.focus()
     );
@@ -151,6 +154,27 @@ export default function UndertoneTest({ id = 'undertone-quiz', heading = 'Take t
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
+        {split ? (
+          <QuizForm
+            key={formKey}
+            idBase={uid}
+            questions={QUESTIONS}
+            submitLabel="See My Undertone"
+            heading={heading}
+            headingId={`${uid}-heading`}
+            intro="Six questions, about one minute. Answer in natural daylight, without makeup if you can."
+            icon="target"
+            quizLabel="Undertone quiz"
+            swatches={['#E8BF98', '#E6BCAE', '#DCC098', '#D4AF37', '#C0C0C0']}
+            onChange={() => setResult(null)}
+            onSubmit={(a) => {
+              setAnswers(a);
+              setResult(score(a));
+              requestAnimationFrame(() => resultRef.current?.focus());
+            }}
+          />
+        ) : (
+          <>
         <div className="section-head">
           <h2 id={`${uid}-heading`}>{heading}</h2>
           <p>Six questions, about one minute. Answer in natural daylight, without makeup if you can.</p>
@@ -207,6 +231,8 @@ export default function UndertoneTest({ id = 'undertone-quiz', heading = 'Take t
             </button>
           </div>
         </form>
+          </>
+        )}
 
         <div aria-live="polite">
           {result && r && (

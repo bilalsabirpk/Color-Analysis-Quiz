@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { siteConfig, founder } from '@/lib/site-config';
 import { GUIDES, getGuide, getRelatedGuides } from '@/lib/guides-data';
-import ArticleBody from '@/components/ArticleBody';
+import ArticleBody, { articleAnchor } from '@/components/ArticleBody';
+import { ToolDoc } from '@/components/ToolPage';
+import Icon from '@/components/Icon';
+import { CATEGORY_ICONS } from '@/components/GuideCard';
 import { withToolLinks } from '@/lib/guide-tool-links';
 import { withCrossLinks } from '@/lib/guide-cross-links';
 import GuideCard from '@/components/GuideCard';
@@ -95,6 +98,19 @@ export default async function GuideArticlePage({ params }) {
   const fmt = (d) =>
     new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const showUpdated = guide.updated && guide.updated !== guide.date;
+  const blocks = withToolLinks(guide.slug, withCrossLinks(guide.slug, guide.body));
+  const toc = blocks.filter((b) => b.type === 'h2').map((b) => ({ id: articleAnchor(b.text), label: b.text }));
+  const article = (
+    <div className="article-body">
+      <ArticleBody blocks={blocks} quickAnswer={blocks[0]?.type === 'p'} paletteImage={paletteImage} outfitImage={outfitImage} compareImage={compareImage} />
+      <div className="cta-banner">
+        <p>Curious what your own season is?</p>
+        <Link href="/#quiz" className="btn btn-primary btn-sm">
+          Take the free quiz →
+        </Link>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -105,28 +121,42 @@ export default async function GuideArticlePage({ params }) {
         }}
       />
       <main id="main">
-        <section className="page-hero">
+        <section className="article-hero">
           <div className="container">
             <nav aria-label="Breadcrumb" className="breadcrumb-nav">
               <Link href="/">Home</Link> / <Link href="/guides">Blog</Link> /{' '}
               <span aria-current="page">{guide.title}</span>
             </nav>
-            <h1>{guide.title}</h1>
-            <p className="article-meta">
-              <span>
-                By <Link href="/about" rel="author">{founder.name}</Link>
-              </span>
-              <span className="dot" aria-hidden="true"></span>
-              {showUpdated ? (
-                <span>
-                  Updated <time dateTime={guide.updated}>{fmt(guide.updated)}</time>
+            <p className="article-hero-meta">
+              {guide.category && (
+                <span className="article-pill">
+                  <Icon name={CATEGORY_ICONS[guide.category] || 'blog'} size={14} /> {guide.category}
                 </span>
-              ) : (
-                <time dateTime={guide.date}>{fmt(guide.date)}</time>
               )}
-              <span className="dot dot-wrap" aria-hidden="true"></span>
-              <span>{guide.readTime}</span>
+              <span>
+                {showUpdated ? (
+                  <>
+                    Updated <time dateTime={guide.updated}>{fmt(guide.updated)}</time>
+                  </>
+                ) : (
+                  <time dateTime={guide.date}>{fmt(guide.date)}</time>
+                )}
+                {' · '}
+                {guide.readTime}
+              </span>
             </p>
+            <h1>{guide.title}</h1>
+            {guide.description && <p className="article-dek">{guide.description}</p>}
+            <p className="article-byline">
+              Written by{' '}
+              <Link href="/about" rel="author">
+                {founder.name}
+              </Link>
+              , founder of {siteConfig.name}
+            </p>
+            <Link href="/#quiz" className="btn article-hero-cta">
+              Find my color season free →
+            </Link>
           </div>
         </section>
 
@@ -138,18 +168,15 @@ export default async function GuideArticlePage({ params }) {
           />
         )}
 
-        <section style={guide.quiz ? undefined : { paddingTop: 0 }}>
-          <div className="container">
-            <ArticleBody blocks={withToolLinks(guide.slug, withCrossLinks(guide.slug, guide.body))} paletteImage={paletteImage} outfitImage={outfitImage} compareImage={compareImage} />
-
-            <div className="cta-banner">
-              <p>Curious what your own season is?</p>
-              <Link href="/#quiz" className="btn btn-primary btn-sm">
-                Take the free quiz →
-              </Link>
-            </div>
-          </div>
-        </section>
+        {toc.length >= 3 ? (
+          <ToolDoc toc={toc} labelId="article-toc">
+            {article}
+          </ToolDoc>
+        ) : (
+          <section className="article-plain">
+            <div className="container">{article}</div>
+          </section>
+        )}
 
         {related.length > 0 && (
           <section className="alt-bg" aria-labelledby="keepReadingHeading">

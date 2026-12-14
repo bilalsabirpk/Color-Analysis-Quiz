@@ -302,7 +302,19 @@ export function ToolDoc({ toc, labelId, children }) {
       <aside className="tp-doc-aside">
         <PageToc items={toc} labelId={labelId} />
       </aside>
-      <div className="tp-doc-main">{children}</div>
+      <div className="tp-doc-main">
+        <details className="tp-toc-mobile">
+          <summary>On this page</summary>
+          <ol>
+            {toc.map((it) => (
+              <li key={it.id}>
+                <a href={`#${it.id}`}>{it.label}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+        {children}
+      </div>
     </div>
   );
 }

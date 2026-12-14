@@ -23,11 +23,24 @@ export function withLinks(text) {
   return out;
 }
 
-export default function ArticleBody({ blocks, paletteImage, outfitImage, compareImage }) {
+// Anchor id for an article heading ("On this page" links).
+export function articleAnchor(text) {
+  return `s-${text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+}
+
+export default function ArticleBody({ blocks, paletteImage, outfitImage, compareImage, quickAnswer = false }) {
   return (
     <div className="prose">
       {blocks.map((block, i) => {
-        if (block.type === 'h2') return <h2 key={i}>{block.text}</h2>;
+        if (block.type === 'h2') return <h2 key={i} id={articleAnchor(block.text)}>{block.text}</h2>;
+        if (block.type === 'p' && quickAnswer && i === 0) {
+          return (
+            <div key={i} className="quick-answer">
+              <p className="quick-answer-label">The quick answer</p>
+              <p>{withLinks(block.text)}</p>
+            </div>
+          );
+        }
         if (block.type === 'p') return <p key={i}>{withLinks(block.text)}</p>;
         if (block.type === 'table') {
           return (

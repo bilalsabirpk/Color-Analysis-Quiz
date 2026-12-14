@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { hexToLab } from '@/components/ColorChecker';
+import Icon from '@/components/Icon';
 
 // Skin tone analyzer: the person adds a photo (it never leaves the
 // browser) and taps their cheek, or picks their skin color by hand. The
@@ -24,6 +25,51 @@ const UNDERTONES = {
   Neutral: { text: 'A balance of warm and cool.', colors: ['#3E8E8A', '#C9A0A6', '#5FA37A', '#C8102E', '#A39486', '#3E4E6E'], metal: 'Both gold and silver', foundation: 'Neutral (N) foundation shades' },
   Olive: { text: 'Neutral-warm with a green or grey cast.', colors: ['#2E6B6B', '#00704A', '#6D0F2A', '#B5532A', '#C19A6B', '#1B2A4A'], metal: 'Gold, bronze or rose gold', foundation: 'Olive (O) or neutral-warm foundation shades' },
 };
+
+// No-photo finder: two questions. The shade picks the depth, the vein
+// question picks the undertone, and the pair maps to a typical skin color.
+const SHADES = [
+  { depth: 'Fair', label: 'Fair', hint: 'Burns easily, rarely tans', hex: '#F3D4C3' },
+  { depth: 'Light', label: 'Light', hint: 'Burns, then tans a little', hex: '#E8BFA4' },
+  { depth: 'Medium', label: 'Medium', hint: 'Tans easily', hex: '#C99877' },
+  { depth: 'Tan', label: 'Tan / Olive', hint: 'Rarely burns', hex: '#A8714F' },
+  { depth: 'Deep', label: 'Deep / Dark', hint: 'Almost never burns', hex: '#6F4430' },
+];
+
+const VEINS = [
+  { undertone: 'Cool', label: 'Mostly blue or purple', dot: '#6C6FC8' },
+  { undertone: 'Warm', label: 'Mostly green', dot: '#5E9A5A' },
+  { undertone: 'Neutral', label: 'A mix, hard to tell', dot: '#7F9091' },
+  { undertone: 'Olive', label: 'Green, and my skin looks a bit grey-green', dot: '#8A8F5A' },
+];
+
+const TYPICAL = {
+  Fair: { Warm: '#F5D5B8', Cool: '#F2D3CF', Neutral: '#F3D4C3', Olive: '#E9D3B4' },
+  Light: { Warm: '#EBC29B', Cool: '#E6BCAE', Neutral: '#E8BFA4', Olive: '#DCC098' },
+  Medium: { Warm: '#CF9A68', Cool: '#C79584', Neutral: '#C99877', Olive: '#BC9A6C' },
+  Tan: { Warm: '#AE7442', Cool: '#A66F5E', Neutral: '#A8714F', Olive: '#9C7548' },
+  Deep: { Warm: '#74472A', Cool: '#6B4237', Neutral: '#6F4430', Olive: '#66492C' },
+};
+
+const METER = { Cool: 12, Neutral: 50, Olive: 68, Warm: 88 };
+
+// Simple line drawing shown in the empty photo area (decorative).
+function FaceArt() {
+  return (
+    <svg className="st-face-art" viewBox="0 0 240 220" aria-hidden="true" focusable="false">
+      <path d="M58 214c6-38 30-56 62-56s56 18 62 56" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <path d="M96 150v14M144 150v14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <ellipse cx="120" cy="96" rx="46" ry="58" fill="var(--st-skin)" stroke="currentColor" strokeWidth="3" />
+      <path d="M70 96c-6-42 18-68 50-68s58 24 50 68c-4-14-12-24-22-30-14 12-40 16-62 10-8 4-14 10-16 20z" fill="var(--st-hair, currentColor)" />
+      <circle cx="102" cy="98" r="3.6" fill="currentColor" />
+      <circle cx="138" cy="98" r="3.6" fill="currentColor" />
+      <path d="M118 104c-2 8-4 14 2 15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M108 130c7 5 17 5 24 0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      <circle className="st-face-target" cx="94" cy="118" r="11" fill="none" strokeWidth="3" />
+      <circle className="st-face-target" cx="146" cy="118" r="11" fill="none" strokeWidth="3" />
+    </svg>
+  );
+}
 
 function analyze(hex) {
   const lab = hexToLab(hex);
@@ -56,16 +102,31 @@ function toHex(r, g, b) {
   return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
-export default function SkinToneAnalyzer({ id = 'skin-tone-analyzer', className = 'alt-bg' }) {
+export default function SkinToneAnalyzer({ id = 'skin-tone-analyzer', className = 'st-tool' }) {
   const uid = useId();
   const canvasRef = useRef(null);
   const fileRef = useRef(null);
+  const camRef = useRef(null);
   const resultRef = useRef(null);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [point, setPoint] = useState({ x: 0.4, y: 0.58 });
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [manual, setManual] = useState('#C69477');
+  const [shade, setShade] = useState(null);
+  const [vein, setVein] = useState(null);
+  const quizStep = shade ? 2 : 1;
+
+  function chooseVein(v) {
+    setVein(v.undertone);
+    const hex = TYPICAL[shade.depth][v.undertone];
+    setResult({ hex, depth: shade.depth, undertone: v.undertone, unclear: false, odd: false, meter: METER[v.undertone], source: 'quiz' });
+  }
+
+  function restartQuiz() {
+    setShade(null);
+    setVein(null);
+  }
 
   function sample(p) {
     const c = canvasRef.current;
@@ -110,6 +171,7 @@ export default function SkinToneAnalyzer({ id = 'skin-tone-analyzer', className 
       c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
       setHasPhoto(true);
+      e.target.value = '';
       const p = { x: 0.4, y: 0.58 };
       setPoint(p);
       sample(p);
@@ -152,43 +214,112 @@ export default function SkinToneAnalyzer({ id = 'skin-tone-analyzer', className 
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
-        <div className="section-head">
-          <h2 id={`${uid}-heading`}>Analyze Your Skin Tone</h2>
-          <p>Use a daylight selfie with no filter and no makeup. Your photo stays on your device.</p>
-        </div>
+        <h2 id={`${uid}-heading`} className="visually-hidden">Analyze your skin tone</h2>
 
-        <div className="ut-card st-card">
-          <div className="st-grid">
-            <div>
-              <p className="cc-label">1. Add a photo</p>
-              <input ref={fileRef} id={`${uid}-file`} type="file" accept="image/*" className="visually-hidden" onChange={onFile} />
-              <label htmlFor={`${uid}-file`} className="btn btn-primary btn-sm st-upload">
-                {hasPhoto ? 'Choose another photo' : 'Upload a selfie'}
-              </label>
-              {error && <p className="cc-error" role="alert">{error}</p>}
-              <div className={`st-photo${hasPhoto ? '' : ' is-empty'}`}>
-                <div
-                  className="st-canvas-wrap"
-                  onClick={hasPhoto ? pickAt : undefined}
-                  onKeyDown={hasPhoto ? onKey : undefined}
-                  tabIndex={hasPhoto ? 0 : -1}
-                  role={hasPhoto ? 'application' : undefined}
-                  aria-label={hasPhoto ? 'Your photo. Click your cheek, or use the arrow keys to move the sample point.' : undefined}
-                >
-                  <canvas ref={canvasRef} aria-hidden="true" />
-                  {hasPhoto && (
-                    <span className="st-marker" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} aria-hidden="true" />
-                  )}
-                  {!hasPhoto && <span className="st-empty">Your photo will appear here</span>}
+        <div className="st-layout">
+          <div className={`st-stage${hasPhoto ? ' has-photo' : ''}`}>
+            <span className="st-badge">Photo</span>
+            <input ref={fileRef} id={`${uid}-file`} type="file" accept="image/*" className="visually-hidden" onChange={onFile} />
+            <input ref={camRef} id={`${uid}-cam`} type="file" accept="image/*" capture="user" className="visually-hidden" onChange={onFile} />
+
+            {!hasPhoto && (
+              <div className="st-stage-empty">
+                <FaceArt />
+                <div className="st-addcard">
+                  <h3>Add a selfie to read your skin tone</h3>
+                  <p>We sample your cheek and show your depth, undertone and best colors. Your photo never leaves your device.</p>
+                  <div className="st-addbtns">
+                    <label htmlFor={`${uid}-file`} className="btn btn-primary btn-sm st-upload">
+                      <Icon name="upload" size={18} />
+                      Upload photo
+                    </label>
+                    <label htmlFor={`${uid}-cam`} className="btn btn-outline btn-sm st-upload st-camera">
+                      <Icon name="camera" size={18} />
+                      Take a selfie
+                    </label>
+                  </div>
                 </div>
-                {hasPhoto && <p className="cc-help">Tap your cheek, away from shadows, shine and blush. Arrow keys move the point.</p>}
               </div>
+            )}
+
+            <div className={`st-photo${hasPhoto ? '' : ' is-empty'}`}>
+              <div
+                className="st-canvas-wrap"
+                onClick={hasPhoto ? pickAt : undefined}
+                onKeyDown={hasPhoto ? onKey : undefined}
+                tabIndex={hasPhoto ? 0 : -1}
+                role={hasPhoto ? 'application' : undefined}
+                aria-label={hasPhoto ? 'Your photo. Click your cheek, or use the arrow keys to move the sample point.' : undefined}
+              >
+                <canvas ref={canvasRef} aria-hidden="true" />
+                {hasPhoto && (
+                  <span className="st-marker" style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} aria-hidden="true" />
+                )}
+              </div>
+              {hasPhoto && (
+                <div className="st-photo-bar">
+                  <p className="cc-help">Tap your cheek, away from shadows, shine and blush. Arrow keys move the point.</p>
+                  <label htmlFor={`${uid}-file`} className="btn btn-outline btn-sm st-upload">
+                    <Icon name="image" size={18} />
+                    Choose another photo
+                  </label>
+                </div>
+              )}
             </div>
-            <div>
-              <p className="cc-label">
-                <label htmlFor={`${uid}-manual`}>Or pick your skin color</label>
-              </p>
+            {error && <p className="cc-error" role="alert">{error}</p>}
+          </div>
+
+          <div className="st-side">
+            <div className="st-side-head">
+              <span>Skin tone finder</span>
+              <span aria-label={`Question ${quizStep} of 2`}>{quizStep} / 2</span>
+            </div>
+
+            {!shade ? (
+              <fieldset className="st-q">
+                <legend>Which shade is closest to your skin?</legend>
+                <p className="st-q-hint">Look at your jaw or inner arm in daylight, without makeup.</p>
+                <div className="st-opts">
+                  {SHADES.map((o) => (
+                    <button key={o.depth} type="button" className="st-opt" onClick={() => { setShade(o); setVein(null); }}>
+                      <span className="st-opt-dot" style={{ background: o.hex }} aria-hidden="true" />
+                      <span className="st-opt-text">
+                        <strong>{o.label}</strong>
+                        <small>{o.hint}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ) : (
+              <fieldset className="st-q">
+                <legend>What color are the veins on your inner wrist?</legend>
+                <p className="st-q-hint">Check in daylight. Shade: <strong>{shade.label}</strong>.</p>
+                <div className="st-opts">
+                  {VEINS.map((o) => (
+                    <button
+                      key={o.undertone}
+                      type="button"
+                      className={`st-opt${vein === o.undertone ? ' is-on' : ''}`}
+                      aria-pressed={vein === o.undertone}
+                      onClick={() => chooseVein(o)}
+                    >
+                      <span className="st-opt-dot st-opt-vein" style={{ background: o.dot }} aria-hidden="true" />
+                      <span className="st-opt-text">
+                        <strong>{o.label}</strong>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className="st-back" onClick={restartQuiz}>← Change shade</button>
+              </fieldset>
+            )}
+
+            <details className="st-fine">
+              <summary>Match the exact color instead</summary>
+              <p className="cc-help">Hold your inner wrist next to the screen in daylight and adjust the color until it matches.</p>
               <div className="harmony-input-row st-manual">
+                <label htmlFor={`${uid}-manual`} className="visually-hidden">Your skin color</label>
                 <input
                   type="color"
                   id={`${uid}-manual`}
@@ -199,10 +330,16 @@ export default function SkinToneAnalyzer({ id = 'skin-tone-analyzer', className 
                   Analyze this color
                 </button>
               </div>
-              <p className="cc-help">Hold your inner wrist next to the screen in daylight and adjust the color until it matches.</p>
-            </div>
+            </details>
+            <p className="st-side-foot">No photo needed</p>
           </div>
         </div>
+
+        <ol className="st-steps">
+          <li><span>1</span>Add a selfie or answer 2 questions</li>
+          <li><span>2</span>Tap your cheek to sample it</li>
+          <li><span>3</span>See your tone, undertone and colors</li>
+        </ol>
 
         <div aria-live="polite">
           {result && u && (
@@ -216,7 +353,7 @@ export default function SkinToneAnalyzer({ id = 'skin-tone-analyzer', className 
                       {result.depth}, {result.undertone.toLowerCase()} undertone
                     </h3>
                     <p className="ut-tagline">
-                      Sampled color <code>{result.hex}</code>
+                      {result.source === 'quiz' ? 'Typical color' : 'Sampled color'} <code>{result.hex}</code>
                     </p>
                   </div>
                 </div>
@@ -250,8 +387,9 @@ export default function SkinToneAnalyzer({ id = 'skin-tone-analyzer', className 
                   ))}
                 </ul>
                 <p className="ut-note">
-                  Phone cameras change colors, so this is an estimate. Confirm your undertone with
-                  the six-question test, which does not depend on your camera.
+                  {result.source === 'quiz'
+                    ? 'The vein test is one quick check. For a firmer answer, take the six-question undertone test or add a daylight selfie.'
+                    : 'Phone cameras change colors, so this is an estimate. Confirm your undertone with the six-question test, which does not depend on your camera.'}
                 </p>
                 <div className="ut-cta tf-cta">
                   <Link href="/undertone-test" className="btn btn-primary btn-sm">Confirm with the undertone test</Link>

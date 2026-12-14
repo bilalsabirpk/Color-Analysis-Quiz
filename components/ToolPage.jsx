@@ -4,6 +4,7 @@ import FaqAccordion from '@/components/FaqAccordion';
 import RelatedTools from '@/components/RelatedTools';
 import RatingBox from '@/components/RatingBox';
 import ToolGuide, { guideFaqs } from '@/components/ToolGuide';
+import PageToc from '@/components/PageToc';
 import { PIN_IMAGES } from '@/lib/tools';
 import Icon from '@/components/Icon';
 
@@ -32,6 +33,14 @@ export default function ToolPage({
   faqs,
   faqHeading,
   idPrefix,
+  // Optional "split" layout (used by the skin tone analyzer): a hero with a
+  // feature checklist and an illustration, a "Discover more" link list,
+  // and the long content next to an "On this page" list.
+  heroChecks,
+  heroArt,
+  heroMeta,
+  discover,
+  toc,
 }) {
   faqs = [...faqs, ...guideFaqs(path)];
   const url = `${siteConfig.url}${path}`;
@@ -66,37 +75,9 @@ export default function ToolPage({
     },
   ];
 
-  return (
+  const altBg = toc ? '' : 'alt-bg';
+  const content = (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-      />
-      <main id="main">
-        <section className="page-hero">
-          <div className="container">
-            <nav aria-label="Breadcrumb" className="breadcrumb-nav">
-              <Link href="/">Home</Link> / <span aria-current="page">{crumb}</span>
-            </nav>
-            <span className="eyebrow">
-              {eyebrowIcon && <Icon name={eyebrowIcon} size={16} />}
-              {eyebrow}
-            </span>
-            <h1>
-              {h1} <span className="grad-text">{h1Accent}</span>
-            </h1>
-            <p className="lead">{lead}</p>
-            {alt && <p className="wsai-alt">{alt}</p>}
-          </div>
-        </section>
-
-        {tool}
-        <section className="alt-bg rating-section" aria-label="Rate this tool">
-          <div className="container">
-            <RatingBox tool={path} />
-          </div>
-        </section>
-
         {cards && (
           <section aria-labelledby={`${idPrefix}-cards`}>
             <div className="container">
@@ -125,7 +106,7 @@ export default function ToolPage({
         )}
 
         {prose && (
-          <section className="alt-bg" aria-labelledby={`${idPrefix}-how`}>
+          <section className={altBg || undefined} aria-labelledby={`${idPrefix}-how`}>
             <div className="container prose">
               <h2 id={`${idPrefix}-how`}>{prose.heading}</h2>
               {prose.body}
@@ -135,7 +116,7 @@ export default function ToolPage({
 
         <ToolGuide path={path} />
 
-        <section className="alt-bg" aria-labelledby={`${idPrefix}-faq`}>
+        <section className={altBg || undefined} aria-labelledby={`${idPrefix}-faq`}>
           <div className="container">
             <div className="section-head">
               <h2 id={`${idPrefix}-faq`}>{faqHeading}</h2>
@@ -161,6 +142,85 @@ export default function ToolPage({
             )}
           </div>
         </section>
+
+    </>
+  );
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <main id="main">
+        <section className={`page-hero${heroArt ? ' page-hero-split' : ''}`}>
+          <div className={`container${heroArt ? ' tp-hero-grid' : ''}`}>
+            <div className="tp-hero-text">
+              <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+                <Link href="/">Home</Link> / <span aria-current="page">{crumb}</span>
+              </nav>
+              <span className="eyebrow">
+                {eyebrowIcon && <Icon name={eyebrowIcon} size={16} />}
+                {eyebrow}
+              </span>
+              <h1>
+                {h1} <span className="grad-text">{h1Accent}</span>
+              </h1>
+              <p className="lead">{lead}</p>
+              {heroChecks && (
+                <ul className="tp-checks">
+                  {heroChecks.map((c) => (
+                    <li key={c}>
+                      <Icon name="check" size={16} />
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {alt && <p className="wsai-alt">{alt}</p>}
+              {heroMeta && <p className="tp-meta">{heroMeta}</p>}
+            </div>
+            {heroArt && <div className="tp-hero-art">{heroArt}</div>}
+          </div>
+        </section>
+
+        {tool}
+        <section className="alt-bg rating-section" aria-label="Rate this tool">
+          <div className="container">
+            <RatingBox tool={path} />
+          </div>
+        </section>
+
+        {discover && (
+          <section className="tp-discover-wrap" aria-labelledby={`${idPrefix}-discover`}>
+            <div className="container">
+              <div className="tp-discover">
+                <h2 id={`${idPrefix}-discover`}>Discover more</h2>
+                <ul>
+                  {discover.map((d) => (
+                    <li key={d.href}>
+                      <Link href={d.href}>
+                        <span>{d.label}</span>
+                        <Icon name="chevron" size={18} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {toc ? (
+          <div className="container tp-doc">
+            <aside className="tp-doc-aside">
+              <PageToc items={toc} labelId={`${idPrefix}-toc`} />
+            </aside>
+            <div className="tp-doc-main">{content}</div>
+          </div>
+        ) : (
+          content
+        )}
 
         <RelatedTools current={path} />
       </main>

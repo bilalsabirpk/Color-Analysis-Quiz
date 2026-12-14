@@ -2469,3 +2469,4 @@ section.tp-discover-wrap{padding:10px 0 20px;}
 .tha-line-short{width:60%;}
 .tha-head b{display:block;width:22px;height:8px;border-radius:4px;background:#e3e6f2;}
 :root[data-theme="dark"] .tha-head b{background:#2a2f52;}
+.tp-tool.tp-families > section{padding:34px 0;}

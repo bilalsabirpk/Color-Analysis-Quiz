@@ -55,21 +55,15 @@ export default function ToolPage({
     const guide = TOOL_GUIDES[path];
     heroChecks = heroChecks || DEFAULT_CHECKS;
     heroArt = heroArt || <ToolHeroArt icon={eyebrowIcon} variant={heroArtVariant} swatches={(cards?.items || []).flatMap((c) => c.swatches || [])} />;
-    heroMeta = heroMeta || (
-      <>
-        Free tool by {siteConfig.name} · Updated {UPDATED} ·{' '}
-        <a href={guide ? `#${guideHeadingId(path)}` : `#${idPrefix}-faq`}>How it works</a>
-      </>
-    );
-    discover = discover || (TOOL_RELATED_GUIDES[path] || []).slice(0, 5).map(([slug, label]) => ({ href: `/guides/${slug}`, label }));
+    heroMeta = heroMeta || <ToolMeta guideHref={guide ? `#${guideHeadingId(path)}` : `#${idPrefix}-faq`} />;
+    discover = discover || relatedGuideLinks(path);
     if (!discover.length) discover = null;
     toc =
       toc ||
       [
         cards && { id: `${idPrefix}-cards`, label: cards.heading },
         prose && { id: `${idPrefix}-how`, label: prose.heading },
-        guide && { id: guideHeadingId(path), label: guide.heading },
-        ...(guide ? guide.blocks.filter((b) => b.type === 'h2' || b.type === 'h3').slice(0, 4).map((b) => ({ id: guideAnchor(b.text), label: b.text })) : []),
+        ...guideToc(path),
         { id: `${idPrefix}-faq`, label: 'FAQ' },
       ].filter(Boolean);
   }
@@ -184,36 +178,18 @@ export default function ToolPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <main id="main">
-        <section className={`page-hero${heroArt ? ' page-hero-split' : ''}`}>
-          <div className={`container${heroArt ? ' tp-hero-grid' : ''}`}>
-            <div className="tp-hero-text">
-              <nav aria-label="Breadcrumb" className="breadcrumb-nav">
-                <Link href="/">Home</Link> / <span aria-current="page">{crumb}</span>
-              </nav>
-              <span className="eyebrow">
-                {eyebrowIcon && <Icon name={eyebrowIcon} size={16} />}
-                {eyebrow}
-              </span>
-              <h1>
-                {h1} <span className="grad-text">{h1Accent}</span>
-              </h1>
-              <p className="lead">{lead}</p>
-              {heroChecks && (
-                <ul className="tp-checks">
-                  {heroChecks.map((c) => (
-                    <li key={c}>
-                      <Icon name="check" size={16} />
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {alt && <p className="wsai-alt">{alt}</p>}
-              {heroMeta && <p className="tp-meta">{heroMeta}</p>}
-            </div>
-            {heroArt && <div className="tp-hero-art">{heroArt}</div>}
-          </div>
-        </section>
+        <ToolHero
+          crumb={crumb}
+          eyebrow={eyebrow}
+          eyebrowIcon={eyebrowIcon}
+          h1={h1}
+          h1Accent={h1Accent}
+          lead={lead}
+          alt={alt}
+          checks={heroChecks}
+          meta={heroMeta}
+          art={heroArt}
+        />
 
         {heroArt ? <div className="tp-tool">{tool}</div> : tool}
         <section className="alt-bg rating-section" aria-label="Rate this tool">
@@ -222,33 +198,12 @@ export default function ToolPage({
           </div>
         </section>
 
-        {discover && (
-          <section className="tp-discover-wrap" aria-labelledby={`${idPrefix}-discover`}>
-            <div className="container">
-              <div className="tp-discover">
-                <h2 id={`${idPrefix}-discover`}>Discover more</h2>
-                <ul>
-                  {discover.map((d) => (
-                    <li key={d.href}>
-                      <Link href={d.href}>
-                        <span>{d.label}</span>
-                        <Icon name="chevron" size={18} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </section>
-        )}
+        <DiscoverMore items={discover} id={`${idPrefix}-discover`} />
 
         {toc ? (
-          <div className="container tp-doc">
-            <aside className="tp-doc-aside">
-              <PageToc items={toc} labelId={`${idPrefix}-toc`} />
-            </aside>
-            <div className="tp-doc-main">{content}</div>
-          </div>
+          <ToolDoc toc={toc} labelId={`${idPrefix}-toc`}>
+            {content}
+          </ToolDoc>
         ) : (
           content
         )}
@@ -256,5 +211,98 @@ export default function ToolPage({
         <RelatedTools current={path} />
       </main>
     </>
+  );
+}
+
+// Pieces of the split layout, also used by tool pages that do not use
+// ToolPage (undertone test, season quiz, harmony generator, palettes).
+
+export function ToolHero({ crumb, eyebrow, eyebrowIcon, h1, h1Accent, lead, alt, checks, meta, art }) {
+  return (
+    <section className={`page-hero${art ? ' page-hero-split' : ''}`}>
+      <div className={`container${art ? ' tp-hero-grid' : ''}`}>
+        <div className="tp-hero-text">
+          <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+            <Link href="/">Home</Link> / <span aria-current="page">{crumb}</span>
+          </nav>
+          <span className="eyebrow">
+            {eyebrowIcon && <Icon name={eyebrowIcon} size={16} />}
+            {eyebrow}
+          </span>
+          <h1>
+            {h1} <span className="grad-text">{h1Accent}</span>
+          </h1>
+          {lead && <p className="lead">{lead}</p>}
+          {checks && (
+            <ul className="tp-checks">
+              {checks.map((c) => (
+                <li key={c}>
+                  <Icon name="check" size={16} />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          )}
+          {alt && <p className="wsai-alt">{alt}</p>}
+          {meta && <p className="tp-meta">{meta}</p>}
+        </div>
+        {art && <div className="tp-hero-art">{art}</div>}
+      </div>
+    </section>
+  );
+}
+
+export function ToolMeta({ guideHref }) {
+  return (
+    <>
+      Free tool by {siteConfig.name} · Updated {UPDATED} · <a href={guideHref}>How it works</a>
+    </>
+  );
+}
+
+export function DiscoverMore({ items, id }) {
+  if (!items || !items.length) return null;
+  return (
+    <section className="tp-discover-wrap" aria-labelledby={id}>
+      <div className="container">
+        <div className="tp-discover">
+          <h2 id={id}>Discover more</h2>
+          <ul>
+            {items.map((d) => (
+              <li key={d.href}>
+                <Link href={d.href}>
+                  <span>{d.label}</span>
+                  <Icon name="chevron" size={18} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function relatedGuideLinks(path, max = 5) {
+  return (TOOL_RELATED_GUIDES[path] || []).slice(0, max).map(([slug, label]) => ({ href: `/guides/${slug}`, label }));
+}
+
+export function guideToc(path, max = 4) {
+  const guide = TOOL_GUIDES[path];
+  if (!guide) return [];
+  return [
+    { id: guideHeadingId(path), label: guide.heading },
+    ...guide.blocks.filter((b) => b.type === 'h2' || b.type === 'h3').slice(0, max).map((b) => ({ id: guideAnchor(b.text), label: b.text })),
+  ];
+}
+
+export function ToolDoc({ toc, labelId, children }) {
+  return (
+    <div className="container tp-doc">
+      <aside className="tp-doc-aside">
+        <PageToc items={toc} labelId={labelId} />
+      </aside>
+      <div className="tp-doc-main">{children}</div>
+    </div>
   );
 }

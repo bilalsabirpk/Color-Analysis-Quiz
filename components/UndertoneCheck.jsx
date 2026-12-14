@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import QuizForm from '@/components/QuizForm';
 import ShareResult from '@/components/ShareResult';
 import Icon from '@/components/Icon';
 
@@ -145,6 +146,7 @@ export default function UndertoneCheck({
   sub = 'Six questions, no photo needed.',
   className = 'alt-bg',
   newTab = false,
+  split = false,
 } = {}) {
   // Inside an embed iframe, links open in a new tab instead of inside the widget.
   const ext = newTab ? { target: '_blank', rel: 'noopener' } : {};
@@ -152,6 +154,7 @@ export default function UndertoneCheck({
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
   const resultRef = useRef(null);
+  const [formKey, setFormKey] = useState(0);
 
   const answered = Object.keys(answers).length;
   const total = QUESTIONS.length;
@@ -173,6 +176,7 @@ export default function UndertoneCheck({
   function reset() {
     setAnswers({});
     setResult(null);
+    setFormKey((k) => k + 1);
     requestAnimationFrame(() =>
       document.getElementById(`${uid}-q0`)?.querySelector('input')?.focus()
     );
@@ -183,6 +187,27 @@ export default function UndertoneCheck({
   return (
     <section id={id} className={className} aria-labelledby={`${uid}-heading`}>
       <div className="container">
+        {split ? (
+          <QuizForm
+            key={formKey}
+            idBase={uid}
+            questions={QUESTIONS}
+            submitLabel="See My Result"
+            heading={heading}
+            headingId={`${uid}-heading`}
+            intro={sub}
+            icon="flower"
+            quizLabel="Season quiz"
+            swatches={['#F27E63', '#A99BC9', '#B5532A', '#1B2A4A', '#3E8E8A']}
+            onChange={() => setResult(null)}
+            onSubmit={(a) => {
+              setAnswers(a);
+              setResult(score(a));
+              requestAnimationFrame(() => resultRef.current?.focus());
+            }}
+          />
+        ) : (
+          <>
         <div className="section-head">
           <h2 id={`${uid}-heading`}>{heading}</h2>
           <p>{sub}</p>
@@ -239,6 +264,8 @@ export default function UndertoneCheck({
             </button>
           </div>
         </form>
+          </>
+        )}
 
         <div aria-live="polite">
           {result && season && (

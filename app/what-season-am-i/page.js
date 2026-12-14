@@ -6,6 +6,9 @@ import RelatedTools from '@/components/RelatedTools';
 import RatingBox from '@/components/RatingBox';
 import ToolGuide, { guideFaqs } from '@/components/ToolGuide';
 import Icon from '@/components/Icon';
+import ToolHeroArt from '@/components/ToolHeroArt';
+import { DiscoverMore, ToolDoc, ToolMeta, guideToc, relatedGuideLinks } from '@/components/ToolPage';
+import { guideHeadingId } from '@/components/ToolGuide';
 
 // Dedicated landing page for "what season am I" / "color season quiz"
 // searches. The homepage targets the photo-based color analysis quiz; this
@@ -181,6 +184,8 @@ const BASE_FAQS = [
 
 const FAQS = [...BASE_FAQS, ...guideFaqs('/what-season-am-i')];
 
+const TOC = [{ id: 'signsHeading', label: 'How to tell your season' }, { id: 'bestHeading', label: 'Best colors for your skin tone' }, { id: 'stepsHeading', label: 'Find your season in 3 steps' }, { id: 'subHeading', label: 'Pick your sub-season' }, ...guideToc(PATH, 3), { id: 'wsaiFaqHeading', label: 'FAQ' }];
+
 export default function WhatSeasonAmIPage() {
   const url = `${siteConfig.url}${PATH}`;
   const jsonLd = [
@@ -218,171 +223,194 @@ export default function WhatSeasonAmIPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <main id="main">
-        <section className="page-hero">
-          <div className="container">
-            <nav aria-label="Breadcrumb" className="breadcrumb-nav">
-              <Link href="/">Home</Link> / <span aria-current="page">What Season Am I?</span>
-            </nav>
-            <span className="eyebrow"><Icon name="palette" size={16} /> Color season quiz</span>
-            <h1>
-              What Season Am I? <span className="grad-text">Free Color Season Quiz</span>
-            </h1>
-            <p className="lead">
-              Answer six quick questions to find out if you are a Spring, Summer, Autumn or
-              Winter, and whether your undertone is warm, cool or neutral. No photo, no
-              sign-up, and nothing you answer leaves your device.
-            </p>
-            <p className="wsai-alt">
-              Prefer to use a selfie?{' '}
-              <Link href="/#quiz">Try the free photo color analysis</Link>.
-            </p>
+        <section className="page-hero page-hero-split">
+          <div className="container tp-hero-grid">
+            <div className="tp-hero-text">
+              <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+                <Link href="/">Home</Link> / <span aria-current="page">What Season Am I?</span>
+              </nav>
+              <span className="eyebrow"><Icon name="palette" size={16} /> Color season quiz</span>
+              <h1>
+                What Season Am I? <span className="grad-text">Free Color Season Quiz</span>
+              </h1>
+              <p className="lead">
+                Answer six quick questions to find out if you are a Spring, Summer, Autumn or
+                Winter, and whether your undertone is warm, cool or neutral. No photo, no
+                sign-up, and nothing you answer leaves your device.
+              </p>
+              <ul className="tp-checks">
+                {['Free, no sign-up', 'No photo needed', 'Six quick questions', 'All 12 seasons'].map((c) => (
+                  <li key={c}>
+                    <Icon name="check" size={16} />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+              <p className="wsai-alt">
+                Prefer to use a selfie?{' '}
+                <Link href="/#quiz">Try the free photo color analysis</Link>.
+              </p>
+              <p className="tp-meta">
+                <ToolMeta guideHref={`#${guideHeadingId(PATH)}`} />
+              </p>
+            </div>
+            <div className="tp-hero-art">
+              <ToolHeroArt icon="flower" swatches={['#F27E63', '#A99BC9', '#B5532A', '#1B2A4A', '#3E8E8A']} />
+            </div>
           </div>
         </section>
 
-        <UndertoneCheck
-          id="season-quiz"
-          heading="Take the Color Season Quiz"
-          sub="Six questions, about one minute. Answer in natural daylight if you can."
-        />
+        <div className="tp-tool">
+          <UndertoneCheck
+            id="season-quiz"
+            heading="Take the Color Season Quiz"
+            sub="Six questions, about one minute. Answer in natural daylight if you can."
+            split
+          />
+        </div>
         <section className="alt-bg rating-section" aria-label="Rate this tool">
           <div className="container">
             <RatingBox tool="/what-season-am-i" />
           </div>
         </section>
 
-        <section aria-labelledby="signsHeading">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="signsHeading">How to Tell Which Season You Are</h2>
-              <p>Typical signs of each color season. Most people match three or four, not all of them.</p>
-            </div>
-            <div className="cp-table-wrap" tabIndex={0} role="region" aria-labelledby="signsHeading">
-              <table className="cp-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Season</th>
-                    <th scope="col">Undertone</th>
-                    <th scope="col">Overall look</th>
-                    <th scope="col">Typical hair</th>
-                    <th scope="col">Typical eyes</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SEASON_SIGNS.map((s) => (
-                    <tr key={s.season}>
-                      <th scope="row">
-                        <Icon name={s.icon} size={18} />{' '}
-                        <Link href={s.href}>{s.season}</Link>
-                      </th>
-                      <td>{s.undertone}</td>
-                      <td>{s.look}</td>
-                      <td>{s.hair}</td>
-                      <td>{s.eyes}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="wsai-note">
-              Skin depth alone does not decide your season. Every skin tone, from very fair to
-              very deep, appears in all four seasons.
-            </p>
-          </div>
-        </section>
+        <DiscoverMore items={relatedGuideLinks(PATH)} id="wsai-discover" />
 
-        <section className="alt-bg" aria-labelledby="bestHeading">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="bestHeading">What Colors Look Good on Me? Best Colors for Your Skin Tone</h2>
-              <p>
-                Once you know your season, you know the color palette for your skin tone.
-                Here is a quick version for each one. Open a palette guide for the full list of shades.
+        <ToolDoc toc={TOC} labelId="wsai-toc">
+          <section aria-labelledby="signsHeading">
+            <div className="container">
+              <div className="section-head">
+                <h2 id="signsHeading">How to Tell Which Season You Are</h2>
+                <p>Typical signs of each color season. Most people match three or four, not all of them.</p>
+              </div>
+              <div className="cp-table-wrap" tabIndex={0} role="region" aria-labelledby="signsHeading">
+                <table className="cp-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Season</th>
+                      <th scope="col">Undertone</th>
+                      <th scope="col">Overall look</th>
+                      <th scope="col">Typical hair</th>
+                      <th scope="col">Typical eyes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SEASON_SIGNS.map((s) => (
+                      <tr key={s.season}>
+                        <th scope="row">
+                          <Icon name={s.icon} size={18} />{' '}
+                          <Link href={s.href}>{s.season}</Link>
+                        </th>
+                        <td>{s.undertone}</td>
+                        <td>{s.look}</td>
+                        <td>{s.hair}</td>
+                        <td>{s.eyes}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="wsai-note">
+                Skin depth alone does not decide your season. Every skin tone, from very fair to
+                very deep, appears in all four seasons.
               </p>
             </div>
-            <div className="wsai-best">
-              {BEST_COLORS.map((b) => (
-                <div key={b.season} className="wsai-best-card">
-                  <h3>
-                    <Icon name={b.icon} size={18} /> {b.season}
-                  </h3>
-                  <div className="wsai-swatches" aria-hidden="true">
-                    {b.swatches.map((c) => (
-                      <i key={c} style={{ background: c }} />
-                    ))}
+          </section>
+
+          <section className="alt-bg" aria-labelledby="bestHeading">
+            <div className="container">
+              <div className="section-head">
+                <h2 id="bestHeading">What Colors Look Good on Me? Best Colors for Your Skin Tone</h2>
+                <p>
+                  Once you know your season, you know the color palette for your skin tone.
+                  Here is a quick version for each one. Open a palette guide for the full list of shades.
+                </p>
+              </div>
+              <div className="wsai-best">
+                {BEST_COLORS.map((b) => (
+                  <div key={b.season} className="wsai-best-card">
+                    <h3>
+                      <Icon name={b.icon} size={18} /> {b.season}
+                    </h3>
+                    <div className="wsai-swatches" aria-hidden="true">
+                      {b.swatches.map((c) => (
+                        <i key={c} style={{ background: c }} />
+                      ))}
+                    </div>
+                    <p><strong>Wear:</strong> {b.wear}</p>
+                    <p><strong>Avoid:</strong> {b.avoid}</p>
+                    <Link href={b.href}>{b.season} palette guide →</Link>
                   </div>
-                  <p><strong>Wear:</strong> {b.wear}</p>
-                  <p><strong>Avoid:</strong> {b.avoid}</p>
-                  <Link href={b.href}>{b.season} palette guide →</Link>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section aria-labelledby="stepsHeading">
-          <div className="container prose">
-            <h2 id="stepsHeading">Find Your Color Season in 3 Steps</h2>
-            <h3>1. Check your undertone</h3>
-            <p>
-              Look at the veins on your inner wrist in daylight. Green or olive veins usually
-              mean a warm undertone (Spring or Autumn). Blue or purple veins usually mean a cool
-              undertone (Summer or Winter). If gold and silver jewelry both look good on you,
-              you may be neutral. Our{' '}
-              <Link href="/guides/warm-vs-cool-undertones">skin undertone test guide</Link>{' '}
-              has five more ways to check.
-            </p>
-            <h3>2. Judge your depth and contrast</h3>
-            <p>
-              Compare your hair, eyes and skin. Light hair and eyes with little contrast point
-              to Spring or Summer. Deep hair and eyes, or a strong difference between hair and
-              skin, point to Autumn or Winter.
-            </p>
-            <h3>3. Test bright vs soft colors</h3>
-            <p>
-              Hold a bright, saturated color and a dusty, muted one next to your face. If the
-              bright one makes your skin look clearer, you lean Spring or Winter. If the soft
-              one looks better, you lean Summer or Autumn. Then narrow it down with the{' '}
-              <Link href="/#sub-seasons">12 season color analysis</Link>.
-            </p>
-          </div>
-        </section>
-
-        <section className="alt-bg" aria-labelledby="subHeading">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="subHeading">Found Your Season? Pick Your Sub-Season</h2>
-              <p>Each season has three sub-seasons. Open a palette guide to see your best colors, makeup and hair colors.</p>
+          <section aria-labelledby="stepsHeading">
+            <div className="container prose">
+              <h2 id="stepsHeading">Find Your Color Season in 3 Steps</h2>
+              <h3>1. Check your undertone</h3>
+              <p>
+                Look at the veins on your inner wrist in daylight. Green or olive veins usually
+                mean a warm undertone (Spring or Autumn). Blue or purple veins usually mean a cool
+                undertone (Summer or Winter). If gold and silver jewelry both look good on you,
+                you may be neutral. Our{' '}
+                <Link href="/guides/warm-vs-cool-undertones">skin undertone test guide</Link>{' '}
+                has five more ways to check.
+              </p>
+              <h3>2. Judge your depth and contrast</h3>
+              <p>
+                Compare your hair, eyes and skin. Light hair and eyes with little contrast point
+                to Spring or Summer. Deep hair and eyes, or a strong difference between hair and
+                skin, point to Autumn or Winter.
+              </p>
+              <h3>3. Test bright vs soft colors</h3>
+              <p>
+                Hold a bright, saturated color and a dusty, muted one next to your face. If the
+                bright one makes your skin look clearer, you lean Spring or Winter. If the soft
+                one looks better, you lean Summer or Autumn. Then narrow it down with the{' '}
+                <Link href="/#sub-seasons">12 season color analysis</Link>.
+              </p>
             </div>
-            <div className="wsai-subs">
-              {SUB_SEASONS.map(([season, subs]) => (
-                <div key={season} className="wsai-sub">
-                  <h3>{season}</h3>
-                  <ul>
-                    {subs.map((name) => (
-                      <li key={name}>
-                        <Link href={slug(name)}>{name} color palette</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <ToolGuide path="/what-season-am-i" />
-
-        <section className="alt-bg" aria-labelledby="wsaiFaqHeading">
-          <div className="container">
-            <div className="section-head">
-              <h2 id="wsaiFaqHeading">What Season Am I? FAQ</h2>
+          <section className="alt-bg" aria-labelledby="subHeading">
+            <div className="container">
+              <div className="section-head">
+                <h2 id="subHeading">Found Your Season? Pick Your Sub-Season</h2>
+                <p>Each season has three sub-seasons. Open a palette guide to see your best colors, makeup and hair colors.</p>
+              </div>
+              <div className="wsai-subs">
+                {SUB_SEASONS.map(([season, subs]) => (
+                  <div key={season} className="wsai-sub">
+                    <h3>{season}</h3>
+                    <ul>
+                      {subs.map((name) => (
+                        <li key={name}>
+                          <Link href={slug(name)}>{name} color palette</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
-            <FaqAccordion items={FAQS} idPrefix="wsai" headingLevel="h3" />
-            <p className="wsai-note">
-              More questions? See the full <Link href="/faq">color analysis FAQ</Link>.
-            </p>
-          </div>
-        </section>
+          </section>
+
+          <ToolGuide path="/what-season-am-i" />
+
+          <section className="alt-bg" aria-labelledby="wsaiFaqHeading">
+            <div className="container">
+              <div className="section-head">
+                <h2 id="wsaiFaqHeading">What Season Am I? FAQ</h2>
+              </div>
+              <FaqAccordion items={FAQS} idPrefix="wsai" headingLevel="h3" />
+              <p className="wsai-note">
+                More questions? See the full <Link href="/faq">color analysis FAQ</Link>.
+              </p>
+            </div>
+          </section>
+        </ToolDoc>
 
         <RelatedTools current="/what-season-am-i" />
       </main>

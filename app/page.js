@@ -75,6 +75,7 @@ const webApplicationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: siteConfig.name,
+  alternateName: ['Free Color Analysis Quiz', 'Color Analysis Test', 'Colour Analysis Test', 'Seasonal Color Analysis Quiz', 'Color Season Quiz'],
   url: siteConfig.url,
   applicationCategory: 'LifestyleApplication',
   operatingSystem: 'Any (runs in browser)',

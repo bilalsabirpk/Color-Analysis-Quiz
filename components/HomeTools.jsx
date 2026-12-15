@@ -41,16 +41,16 @@ export default function HomeTools({ tools }) {
         {tools.map((t) => (
           <li key={t.href} hidden={!show(t) || undefined}>
             <Link href={t.href} className={`ht-card tc-${t.accent || 'purple'}`}>
-              <span className="ht-top">
-                <span className="tc-icon" aria-hidden="true">
-                  <Icon name={t.icon} size={22} />
-                </span>
-                <span className="ht-go" aria-hidden="true">
-                  <Icon name="chevron" size={18} />
-                </span>
+              <span className="tc-icon" aria-hidden="true">
+                <Icon name={t.icon} size={20} />
               </span>
-              <span className="ht-title">{t.title}</span>
-              <span className="ht-desc">{t.short}</span>
+              <span className="ht-text">
+                <span className="ht-title">{t.title}</span>
+                <span className="ht-desc">{t.short}</span>
+              </span>
+              <span className="ht-go" aria-hidden="true">
+                <Icon name="chevron" size={16} />
+              </span>
             </Link>
           </li>
         ))}

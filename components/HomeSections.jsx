@@ -211,35 +211,86 @@ export function WhyUs() {
 /* 3. WHAT IS SEASONAL COLOR ANALYSIS? (short explainer, SEO)        */
 /* ---------------------------------------------------------------- */
 const FACTORS = [
-  { name: 'Undertone', ends: ['Warm', 'Cool'], colors: ['#E8B07A', '#E6BCC8'], text: 'The color under your skin: golden, rosy or in between.' },
-  { name: 'Depth', ends: ['Light', 'Deep'], colors: ['#F6E3D3', '#5A3A28'], text: 'How light or deep your skin, hair and eyes are overall.' },
-  { name: 'Chroma', ends: ['Soft', 'Clear'], colors: ['#A9A08F', '#E2335C'], text: 'Whether muted, dusty shades or pure, bright ones suit you.' },
-  { name: 'Contrast', ends: ['Low', 'High'], colors: ['#CDBBA7', '#1B1B1B'], text: 'How much your hair and eyes stand out against your skin.' },
+  {
+    name: 'Undertone',
+    q: 'Warm or cool?',
+    stops: [['Warm', '#E2A36B'], ['Neutral', '#D9B49A'], ['Cool', '#D9A3B4']],
+    text: 'The color under your skin: golden, rosy or in between.',
+  },
+  {
+    name: 'Depth',
+    q: 'Light or deep?',
+    stops: [['Light', '#F6E3D3'], ['Medium', '#B98B68'], ['Deep', '#5A3A28']],
+    text: 'How light or deep your skin, hair and eyes are overall.',
+  },
+  {
+    name: 'Chroma',
+    q: 'Soft or clear?',
+    stops: [['Soft', '#A9A08F'], ['Medium', '#C47A86'], ['Clear', '#E2335C']],
+    text: 'Whether muted, dusty shades or pure, bright ones suit you.',
+  },
+  {
+    name: 'Contrast',
+    q: 'Low or high?',
+    stops: [['Low', '#D8C7B4'], ['Medium', '#8A6E5A'], ['High', '#1B1B1B']],
+    text: 'How much your hair and eyes stand out against your skin.',
+  },
+];
+
+const SEASON_MAP = [
+  { name: 'Spring', traits: 'Warm · light · clear', colors: ['#FFD166', '#F6A94A', '#EF5B5B'] },
+  { name: 'Summer', traits: 'Cool · light · soft', colors: ['#A7C6DA', '#C9A9D9', '#D8A7B1'] },
+  { name: 'Autumn', traits: 'Warm · deep · soft', colors: ['#B85C38', '#C48A3C', '#8A9A5B'] },
+  { name: 'Winter', traits: 'Cool · deep · clear', colors: ['#0B1F3A', '#C40233', '#00727A'] },
 ];
 
 function ColorAnalysisGuideBody() {
   return (
     <div id="guide" className="ex">
-      <div className="ex-head">
-        <h2 id="guideHeading">What Is Seasonal Color Analysis?</h2>
-        <p>
-          Seasonal color analysis sorts natural coloring into four families:{' '}
-          <strong>Spring, Summer, Autumn and Winter</strong>. Four things decide which one is yours:
-        </p>
+      <div className="ex-split">
+        <div className="ex-intro">
+          <p className="tc-kicker">The basics</p>
+          <h2 id="guideHeading">What Is Seasonal Color Analysis?</h2>
+          <p>
+            Seasonal color analysis sorts natural coloring into four families:{' '}
+            <strong>Spring, Summer, Autumn and Winter</strong>. Four traits decide which one is
+            yours, and each season is simply a mix of them:
+          </p>
+          <ul className="ex-map">
+            {SEASON_MAP.map((m) => (
+              <li key={m.name}>
+                <span className="ex-map-dots" aria-hidden="true">
+                  {m.colors.map((c) => (
+                    <i key={c} style={{ background: c }} />
+                  ))}
+                </span>
+                <strong>{m.name}</strong>
+                <span>{m.traits}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <ol className="ex-factors">
+          {FACTORS.map((f, i) => (
+            <li key={f.name} className="ex-factor">
+              <span className="ex-num" aria-hidden="true">
+                0{i + 1}
+              </span>
+              <p className="ex-name">{f.name}</p>
+              <p className="ex-q">{f.q}</p>
+              <span className="ex-scale" aria-hidden="true">
+                {f.stops.map(([label, c]) => (
+                  <span key={label}>
+                    <i style={{ background: c }} />
+                    {label}
+                  </span>
+                ))}
+              </span>
+              <p>{f.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ul className="ex-factors">
-        {FACTORS.map((f) => (
-          <li key={f.name} className="ex-factor">
-            <span className="ex-bar" aria-hidden="true" style={{ background: `linear-gradient(90deg, ${f.colors[0]}, ${f.colors[1]})` }} />
-            <span className="ex-ends" aria-hidden="true">
-              <span>{f.ends[0]}</span>
-              <span>{f.ends[1]}</span>
-            </span>
-            <p className="ex-name">{f.name}</p>
-            <p>{f.text}</p>
-          </li>
-        ))}
-      </ul>
       <div className="ex-body">
         <div className="prose">
           <p>

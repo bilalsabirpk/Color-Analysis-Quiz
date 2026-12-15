@@ -29,6 +29,8 @@ const PRIORITIES = [
   },
 ];
 
+const ACCENTS = ['pink', 'indigo', 'teal', 'purple', 'amber', 'rose'];
+
 const VALUES = [
   { icon: 'lock', title: 'Privacy first', text: 'Photos are processed in your browser and never stored, shared or uploaded. Not even we can see them.' },
   { icon: 'target', title: 'Honest accuracy', text: 'We explain exactly how the estimate is made and where its limits are, so you can judge the result yourself.' },
@@ -223,8 +225,8 @@ export default function AboutPage() {
               <p>These principles guide every decision we make, from design to privacy.</p>
             </div>
             <ul className="ab-values">
-              {VALUES.map((v) => (
-                <li key={v.title}>
+              {VALUES.map((v, i) => (
+                <li key={v.title} className={`tc-${ACCENTS[i % ACCENTS.length]}`}>
                   <span className="ab-value-icon" aria-hidden="true"><Icon name={v.icon} size={24} /></span>
                   <h3>{v.title}</h3>
                   <p>{v.text}</p>
@@ -243,8 +245,8 @@ export default function AboutPage() {
               <p>There are other color analysis tools out there. Here&apos;s what&apos;s different about this one.</p>
             </div>
             <div className="ab-apart">
-              {DIFFERENT.map((d) => (
-                <article key={d.title} className="ab-apart-item">
+              {DIFFERENT.map((d, i) => (
+                <article key={d.title} className={`ab-apart-item tc-${ACCENTS[(i + 1) % ACCENTS.length]}`}>
                   <span className="ab-apart-icon" aria-hidden="true"><Icon name={d.icon} size={24} /></span>
                   <div>
                     <h3>{d.title}</h3>

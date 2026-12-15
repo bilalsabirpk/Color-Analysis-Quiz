@@ -2955,3 +2955,12 @@ section.st-tool,.tp-tool > section{padding:26px 0 18px;}
   .ex-scale > span{font-size:10px;}
 }
 @media (min-width:761px){ .ht-card .ht-go{display:none;} .ht-title{white-space:normal;} }
+
+/* ---------- About page: reference-style tinted cards ---------- */
+.ab-values > li{text-align:center;border-color:color-mix(in srgb,var(--acc) 22%,var(--line)) !important;background:linear-gradient(180deg,var(--acc-soft),var(--card) 75%) !important;}
+.ab-values .ab-value-icon{width:52px;height:52px;border-radius:50%;background:var(--card);color:var(--acc);box-shadow:0 6px 16px -8px color-mix(in srgb,var(--acc) 60%,transparent);margin:0 auto 14px;}
+.ab-apart{max-width:860px;margin:0 auto;grid-template-columns:1fr !important;gap:12px !important;}
+.ab-apart-item{border-color:color-mix(in srgb,var(--acc) 22%,var(--line)) !important;border-left:4px solid var(--acc) !important;padding:20px 22px !important;}
+.ab-apart-icon{background:var(--acc-soft) !important;color:var(--acc);box-shadow:none !important;width:44px !important;height:44px !important;}
+.ab-cta{background:linear-gradient(110deg,#7c3aed 0%,#a21caf 55%,#db2777 100%) !important;}
+:root[data-theme="dark"] .ab-values > li{background:linear-gradient(180deg,var(--acc-soft),var(--card) 75%) !important;}

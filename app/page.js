@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { TOOLS } from '@/lib/tools';
-import ToolCard from '@/components/ToolCard';
+import HomeTools from '@/components/HomeTools';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';
 import {
   QUIZ_SECTIONS_HTML,
@@ -88,7 +88,7 @@ const webApplicationJsonLd = {
 
 // The photo analysis, harmony tool and season palettes already live on the homepage itself.
 // Kept to 12 cards (3 full rows); the contrast test stays in the menu and related tools.
-const FREE_TOOLS = TOOLS.filter((t) => !['/#quiz', '/embed-widget', '/color-harmony-generator', '/seasonal-color-palettes', '/contrast-test'].includes(t.href));
+const FREE_TOOLS = TOOLS.filter((t) => !['/#quiz', '/embed-widget'].includes(t.href));
 
 export default function HomePage() {
   return (
@@ -145,11 +145,7 @@ export default function HomePage() {
               <h2 id="freeToolsHeading">More Free Color Analysis <span className="grad-text">Tools</span></h2>
               <p>Every tool runs in your browser: your photo never leaves your device and there is no sign-up.</p>
             </div>
-            <div className="tc-grid">
-              {FREE_TOOLS.map((t) => (
-                <ToolCard key={t.href} tool={t} />
-              ))}
-            </div>
+            <HomeTools tools={FREE_TOOLS} />
           </div>
         </section>
 

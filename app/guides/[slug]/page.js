@@ -106,7 +106,7 @@ export default async function GuideArticlePage({ params }) {
       <div className="cta-banner">
         <p>Curious what your own season is?</p>
         <Link href="/#quiz" className="btn btn-primary btn-sm">
-          Take the free quiz →
+          Take the free color analysis quiz →
         </Link>
       </div>
     </div>

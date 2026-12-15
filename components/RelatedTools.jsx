@@ -1,22 +1,43 @@
+import Link from 'next/link';
 import { relatedTools } from '@/lib/tools';
-import ToolCard from '@/components/ToolCard';
+import Icon from '@/components/Icon';
 
 // "Related tools" strip shown at the bottom of tool pages and guides:
-// nine other free tools (same category first) in a 3 × 3 grid.
+// twelve other free tools (same category first) as compact rows, the same
+// style as the homepage tools grid (4 × 3 on desktop).
 export default function RelatedTools({ current, heading = 'Related Free Tools', className = '' }) {
-  const items = relatedTools(current);
+  const items = relatedTools(current, 12);
   return (
-    <section className={className} aria-labelledby="relatedToolsHeading">
+    <section className={`rt ${className}`.trim()} aria-labelledby="relatedToolsHeading">
       <div className="container">
         <div className="section-head">
+          <p className="tc-kicker">Free tools</p>
           <h2 id="relatedToolsHeading">{heading}</h2>
           <p>More free color analysis tools. Each one runs in your browser, with no sign-up.</p>
         </div>
-        <div className="tc-grid">
+        <ul className="ht-grid">
           {items.map((t) => (
-            <ToolCard key={t.href} tool={t} />
+            <li key={t.href}>
+              <Link href={t.href} className={`ht-card tc-${t.accent || 'purple'}`}>
+                <span className="tc-icon" aria-hidden="true">
+                  <Icon name={t.icon} size={20} />
+                </span>
+                <span className="ht-text">
+                  <span className="ht-title">{t.title}</span>
+                  <span className="ht-desc">{t.short}</span>
+                </span>
+                <span className="ht-go" aria-hidden="true">
+                  <Icon name="chevron" size={16} />
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
+        <p className="ht-all">
+          <Link href="/tools" className="btn btn-outline btn-sm">
+            See all free tools →
+          </Link>
+        </p>
       </div>
     </section>
   );

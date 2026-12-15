@@ -409,6 +409,7 @@ export function SeasonsExplained() {
 /* 5. FAQ PREVIEW                                                    */
 /* ---------------------------------------------------------------- */
 const PREVIEW_QUESTIONS = [
+  'What is a color analysis quiz?',
   'What is seasonal color analysis?',
   'What are the 4 color seasons?',
   'How do I know what season I am?',
@@ -419,8 +420,7 @@ const PREVIEW_QUESTIONS = [
   'Is there color analysis near me, or can I do it online?',
   'Is my photo uploaded or stored anywhere?',
   'How accurate is online color analysis?',
-  'What if I seem to fit two seasons?',
-  'Is color analysis only for women?',
+  'Is a colour analysis test the same as a color analysis quiz?',
 ];
 
 export function FaqPreview() {

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { FAQ } from '@/lib/faq-data';
 import FaqAccordion from '@/components/FaqAccordion';
+import Icon from '@/components/Icon';
 
 // Homepage content sections (server components → real HTML for crawlers).
 // Kept deliberately lean: each idea appears once on the page.
@@ -40,43 +41,122 @@ const ICONS = {
 /* ---------------------------------------------------------------- */
 const STEPS = [
   {
+    icon: 'camera',
+    art: 'upload',
     title: 'Upload or take a photo',
-    text: 'Use a front-facing photo or take a selfie in daylight.',
+    text: 'Choose a photo from your device or take a selfie with your camera. For the truest result, use a front-facing photo in daylight, without filters or heavy makeup. JPG, PNG and WebP all work.',
+    tip: 'Tip: natural daylight and no filter give the truest colors.',
   },
   {
-    title: 'We sample your skin, eyes & hair',
-    text: 'Points are placed automatically. Click to adjust.',
+    icon: 'eyedropper',
+    art: 'sample',
+    title: 'We sample your skin, eyes and hair',
+    text: 'Sample points are placed on your skin, eyes and hair, and their real colors are read to measure undertone, depth, chroma and contrast. Drag any point to adjust it. It all runs in your browser.',
+    tip: 'Your photo never leaves your device.',
   },
   {
-    title: 'Get your season & color palette',
-    text: 'A color palette from your image: best colors, colors to avoid, metals and makeup tones.',
+    icon: 'palette',
+    art: 'palette',
+    title: 'Get your season and color palette',
+    text: 'See your color season with your best colors, colors to avoid, metals and makeup tones. Try any shade on your outfit or background in the photo studio, then download your palette.',
+    tip: 'Includes best colors, neutrals, metals and makeup.',
   },
 ];
+
+const GETS = [
+  { icon: 'flower', accent: 'purple', title: 'Your color season', text: 'One of the 12 seasons, from Light Spring to Deep Winter.' },
+  { icon: 'palettes', accent: 'pink', title: 'A personal palette', text: 'Best colors and colors to avoid, each with its hex code.' },
+  { icon: 'tshirt', accent: 'teal', title: 'Outfit and makeup preview', text: 'See your best colors on your own outfit and background.' },
+];
+
+function StepArt({ kind }) {
+  if (kind === 'upload') {
+    return (
+      <span className="hw-art hw-art-upload" aria-hidden="true">
+        <span className="hw-frame">
+          <span className="hw-face" />
+        </span>
+        <span className="hw-badge">
+          <Icon name="upload" size={14} />
+        </span>
+      </span>
+    );
+  }
+  if (kind === 'sample') {
+    return (
+      <span className="hw-art hw-art-sample" aria-hidden="true">
+        <span className="hw-face hw-face-lg">
+          <i style={{ left: '30%', top: '62%' }} />
+          <i style={{ left: '66%', top: '62%' }} />
+          <i style={{ left: '36%', top: '40%' }} />
+          <i style={{ left: '50%', top: '12%' }} />
+        </span>
+        <span className="hw-scan" />
+      </span>
+    );
+  }
+  return (
+    <span className="hw-art hw-art-palette" aria-hidden="true">
+      {['#F27E63', '#D4A017', '#8A9A5B', '#2E8B7A', '#B3446C', '#1B2A4A'].map((c) => (
+        <i key={c} style={{ background: c }} />
+      ))}
+    </span>
+  );
+}
 
 export function HowItWorks() {
   return (
     <section id="how-it-works" aria-labelledby="howHeading">
       <div className="container">
-        <div className="section-head">
-          <h2 id="howHeading">How Our Photo Color Analysis Test Works</h2>
-        </div>
+        <div className="hs-panel">
+          <div className="section-head">
+            <p className="tc-kicker">3 simple steps</p>
+            <h2 id="howHeading">
+              How Our Photo Color Analysis <span className="grad-text">Test Works</span>
+            </h2>
+            <p>From photo to your personal color palette in seconds. Here is exactly what happens when you use the tool.</p>
+          </div>
+          <ol className="hw-steps">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="hw-step">
+                <StepArt kind={s.art} />
+                <span className="hw-step-top">
+                  <span className="hw-icon" aria-hidden="true">
+                    <Icon name={s.icon} size={20} />
+                  </span>
+                  <span className="hw-num" aria-hidden="true">
+                    0{i + 1}
+                  </span>
+                </span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                <p className="hw-tip">{s.tip}</p>
+              </li>
+            ))}
+          </ol>
 
-        <ol className="hs-steps">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="hs-step">
-              <span className="hs-step-num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
+          <p className="tc-kicker hw-get-kicker">What you get</p>
+          <ul className="hw-gets">
+            {GETS.map((g) => (
+              <li key={g.title} className={`hw-get tc-${g.accent}`}>
+                <span className="tc-icon" aria-hidden="true">
+                  <Icon name={g.icon} size={20} />
+                </span>
+                <p className="hw-get-title">{g.title}</p>
+                <p>{g.text}</p>
+              </li>
+            ))}
+          </ul>
 
-        <div className="hs-center">
-          <button type="button" className="btn btn-primary" data-quiz-upload>
-            Find my color season
-          </button>
+          <div className="hw-cta">
+            <div>
+              <p className="hw-cta-title">Ready to find your color season?</p>
+              <p>It takes less than a minute, and your photo never leaves your device.</p>
+            </div>
+            <button type="button" className="btn btn-primary" data-quiz-upload>
+              Find my color season →
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -87,32 +167,41 @@ export function HowItWorks() {
 /* 2. FREE / PRIVATE / FAST                                          */
 /* ---------------------------------------------------------------- */
 const BENEFITS = [
-  { icon: 'lock', title: 'Private by design', text: 'Your photo never leaves your device.' },
-  { icon: 'bolt', title: 'Results in seconds', text: 'Your palette appears instantly.' },
-  { icon: 'gift', title: 'Free, no sign-up', text: 'No account or payment needed.' },
-  { icon: 'device', title: 'Works on any device', text: 'Phone, tablet or laptop.' },
+  { icon: 'lock', accent: 'teal', title: 'Private by design', text: 'Your photo is read entirely in your browser. Nothing is uploaded to a server or stored.' },
+  { icon: 'bolt', accent: 'purple', title: 'Results in seconds', text: 'No waiting and no queue. Your season and palette appear as soon as you add your photo.' },
+  { icon: 'gift', accent: 'indigo', title: 'Free, no sign-up', text: 'No account, no email and no credit card. Every tool is free with no hidden costs.' },
+  { icon: 'device', accent: 'pink', title: 'Works on any device', text: 'Use it on your phone, tablet or laptop. There is no app to download.' },
 ];
 
 export function WhyUs() {
   return (
-    <section id="why" className="alt-bg" aria-labelledby="whyHeading">
+    <section id="why" aria-labelledby="whyHeading">
       <div className="container">
-        <div className="section-head">
-          <h2 id="whyHeading">Free Color Analysis Online, No Sign&#8209;Up Needed</h2>
+        <div className="hs-panel">
+          <div className="section-head">
+            <p className="tc-kicker">Why use it</p>
+            <h2 id="whyHeading">
+              Free Color Analysis Online, <span className="grad-text">No Sign&#8209;Up Needed</span>
+            </h2>
+            <p>Free, private and fast. Here is what you can expect before you upload.</p>
+          </div>
+          <ul className="why-grid">
+            {BENEFITS.map((b) => (
+              <li key={b.title} className={`why-card tc-${b.accent}`}>
+                <span className="tc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                    {ICONS[b.icon]}
+                  </svg>
+                </span>
+                <span>
+                  <p className="why-title">{b.title}</p>
+                  <p>{b.text}</p>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <ColorAnalysisGuideBody />
         </div>
-        <ul className="hs-benefits">
-          {BENEFITS.map((b) => (
-            <li key={b.title} className="hs-benefit">
-              <span className="hs-benefit-icon">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
-                  {ICONS[b.icon]}
-                </svg>
-              </span>
-              <p className="hs-benefit-title">{b.title}</p>
-              <p>{b.text}</p>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
@@ -121,11 +210,9 @@ export function WhyUs() {
 /* ---------------------------------------------------------------- */
 /* 3. WHAT IS SEASONAL COLOR ANALYSIS? (short explainer, SEO)        */
 /* ---------------------------------------------------------------- */
-export function ColorAnalysisGuide() {
+function ColorAnalysisGuideBody() {
   return (
-    <section id="guide" aria-labelledby="guideHeading">
-      <div className="container">
-        <div className="hs-guide">
+    <div id="guide" className="hs-guide hs-guide-inline">
           <div className="prose">
             <h2 id="guideHeading">What Is Seasonal Color Analysis?</h2>
             <p>
@@ -161,9 +248,7 @@ export function ColorAnalysisGuide() {
               Warm vs cool undertones →
             </Link>
           </aside>
-        </div>
-      </div>
-    </section>
+    </div>
   );
 }
 
@@ -206,7 +291,10 @@ export function SeasonsExplained() {
     <section id="season-types" className="alt-bg hs-seasons-top" aria-labelledby="seasonTypesHeading">
       <div className="container">
         <div className="section-head">
-          <h2 id="seasonTypesHeading">The 4 Color Seasons: Spring, Summer, Autumn &amp; Winter</h2>
+          <p className="tc-kicker">Color seasons</p>
+          <h2 id="seasonTypesHeading">
+            The 4 Color Seasons: <span className="grad-text">Spring, Summer, Autumn &amp; Winter</span>
+          </h2>
         </div>
 
         <ul className="hs-season-grid">

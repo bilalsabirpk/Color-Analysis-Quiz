@@ -2772,3 +2772,29 @@ footer.ft .footer-feedback:hover{color:var(--purple);}
   .hw-get{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start;padding:14px;}
   .hw-get .tc-icon{grid-row:span 2;margin:0;}
 }
+
+/* ---------- Homepage explainer (inside the Why panel) ---------- */
+.ex{max-width:960px;margin:0 auto;border-top:1px solid #efe9f8;padding-top:38px;}
+.ex-head{text-align:center;max-width:680px;margin:0 auto 22px;}
+.ex-head h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 10px;}
+.ex-head p{color:var(--ink-soft);margin:0;font-size:15.5px;line-height:1.65;}
+.ex-factors{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+.ex-factor{background:var(--card);border:1px solid #ece6f7;border-radius:18px;padding:16px;}
+.ex-bar{display:block;height:12px;border-radius:999px;margin-bottom:6px;}
+.ex-ends{display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-bottom:12px;}
+.ex-factor p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-soft);}
+.ex-factor p.ex-name{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px;}
+.ex-body{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;align-items:start;}
+.ex-body .prose{max-width:none;margin:0;}
+.ex-body .prose p{font-size:15.5px;}
+.ex-links{display:flex;flex-direction:column;background:var(--card);border:1px solid #ece6f7;border-radius:18px;padding:16px 12px 10px;}
+.ex-links .tc-kicker{padding:0 8px;margin:0 0 6px !important;}
+.ex-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 8px;border-radius:10px;color:var(--ink);font-size:14.5px;text-decoration:none;}
+.ex-links a + a{border-top:1px solid var(--line);}
+.ex-links a:hover{background:#f5f0ff;color:var(--purple);}
+.ex-links a:focus-visible{outline:3px solid var(--focus);outline-offset:-2px;}
+.ex-links .icon{color:var(--ink-soft);flex:0 0 auto;}
+@media (max-width:900px){ .ex-factors{grid-template-columns:repeat(2,minmax(0,1fr));} .ex-body{grid-template-columns:1fr;} }
+@media (max-width:480px){ .ex-factors{grid-template-columns:1fr;} .ex-head{text-align:left;} }
+:root[data-theme="dark"] .ex,:root[data-theme="dark"] .ex-factor,:root[data-theme="dark"] .ex-links{border-color:var(--line);}
+:root[data-theme="dark"] .ex-links a:hover{background:var(--surface-2);}

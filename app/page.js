@@ -125,6 +125,7 @@ export default function HomePage() {
 
         {/* No-photo 6-question undertone / season self-check. */}
         <UndertoneCheck
+          split
           sub={
             <>
               Six questions, no photo needed. Want the full breakdown?{' '}

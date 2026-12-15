@@ -210,44 +210,67 @@ export function WhyUs() {
 /* ---------------------------------------------------------------- */
 /* 3. WHAT IS SEASONAL COLOR ANALYSIS? (short explainer, SEO)        */
 /* ---------------------------------------------------------------- */
+const FACTORS = [
+  { name: 'Undertone', ends: ['Warm', 'Cool'], colors: ['#E8B07A', '#E6BCC8'], text: 'The color under your skin: golden, rosy or in between.' },
+  { name: 'Depth', ends: ['Light', 'Deep'], colors: ['#F6E3D3', '#5A3A28'], text: 'How light or deep your skin, hair and eyes are overall.' },
+  { name: 'Chroma', ends: ['Soft', 'Clear'], colors: ['#A9A08F', '#E2335C'], text: 'Whether muted, dusty shades or pure, bright ones suit you.' },
+  { name: 'Contrast', ends: ['Low', 'High'], colors: ['#CDBBA7', '#1B1B1B'], text: 'How much your hair and eyes stand out against your skin.' },
+];
+
 function ColorAnalysisGuideBody() {
   return (
-    <div id="guide" className="hs-guide hs-guide-inline">
-          <div className="prose">
-            <h2 id="guideHeading">What Is Seasonal Color Analysis?</h2>
-            <p>
-              Seasonal color analysis sorts natural coloring into four families:{' '}
-              <strong>Spring, Summer, Autumn and Winter</strong>. Your season is decided by
-              your <strong>undertone</strong> (warm or cool), <strong>depth</strong> (light
-              or deep), <strong>chroma</strong> (clear or soft) and{' '}
-              <strong>contrast</strong> between skin, hair and eyes.
-            </p>
-            <p>
-              Our free Color Analysis Quiz runs this personal color analysis from a single
-              photo: it samples real colors from your skin, eyes and hair, then builds your
-              color palette. Prefer more detail? The 12 and 16 season color analysis systems
-              split each of the four color seasons into sub-seasons, and your four-season
-              result is the right starting point for both.
-            </p>
-            <p>
-              Think of it as a seasonal color analysis quiz and a personal color test in one.
-              Many color analysis apps upload your selfie to a server; this one reads your
-              photo directly in your browser, so you can find your color palette and answer
-              &ldquo;what is my color season?&rdquo; without your picture ever leaving your
-              device. No photo handy? Try the{' '}
-              <Link href="/what-season-am-i">6-question color season quiz</Link> instead.
-            </p>
-          </div>
-
-          <aside className="hs-guide-aside" aria-label="Related guides">
-            <p className="hs-aside-title">Guides</p>
-            <Link href="/guides/how-seasonal-color-analysis-works" className="hs-link">
-              Read the full guide →
-            </Link>
-            <Link href="/guides/warm-vs-cool-undertones" className="hs-link">
-              Warm vs cool undertones →
-            </Link>
-          </aside>
+    <div id="guide" className="ex">
+      <div className="ex-head">
+        <h2 id="guideHeading">What Is Seasonal Color Analysis?</h2>
+        <p>
+          Seasonal color analysis sorts natural coloring into four families:{' '}
+          <strong>Spring, Summer, Autumn and Winter</strong>. Four things decide which one is yours:
+        </p>
+      </div>
+      <ul className="ex-factors">
+        {FACTORS.map((f) => (
+          <li key={f.name} className="ex-factor">
+            <span className="ex-bar" aria-hidden="true" style={{ background: `linear-gradient(90deg, ${f.colors[0]}, ${f.colors[1]})` }} />
+            <span className="ex-ends" aria-hidden="true">
+              <span>{f.ends[0]}</span>
+              <span>{f.ends[1]}</span>
+            </span>
+            <p className="ex-name">{f.name}</p>
+            <p>{f.text}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="ex-body">
+        <div className="prose">
+          <p>
+            Our free Color Analysis Quiz runs this personal color analysis from a single photo: it
+            samples real colors from your skin, eyes and hair, then builds your color palette. The 12
+            and 16 season systems split each family into sub-seasons, and your four-season result is
+            the right starting point for both.
+          </p>
+          <p>
+            Many color analysis apps upload your selfie to a server. This one reads your photo
+            directly in your browser, so you can answer &ldquo;what is my color season?&rdquo;
+            without your picture ever leaving your device. No photo handy? Try the{' '}
+            <Link href="/what-season-am-i">6-question color season quiz</Link> instead.
+          </p>
+        </div>
+        <aside className="ex-links" aria-label="Related guides">
+          <p className="tc-kicker">Keep reading</p>
+          <Link href="/guides/how-seasonal-color-analysis-works">
+            <span>How seasonal color analysis works</span>
+            <Icon name="chevron" size={16} />
+          </Link>
+          <Link href="/guides/warm-vs-cool-undertones">
+            <span>Warm vs cool undertones</span>
+            <Icon name="chevron" size={16} />
+          </Link>
+          <Link href="/guides/color-analysis-seasons-chart">
+            <span>Color seasons chart</span>
+            <Icon name="chevron" size={16} />
+          </Link>
+        </aside>
+      </div>
     </div>
   );
 }

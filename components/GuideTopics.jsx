@@ -1,6 +1,3 @@
-'use client';
-
-import { useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
 
@@ -9,6 +6,8 @@ import Icon from '@/components/Icon';
 const TOPICS = [
   {
     title: 'Color seasons',
+    anchor: 'ag-basics',
+    short: 'season',
     accent: 'purple',
     icon: 'flower',
     tagline: 'Find and understand your season',
@@ -23,6 +22,8 @@ const TOPICS = [
   },
   {
     title: 'Skin tone & undertone',
+    anchor: 'ag-undertones',
+    short: 'undertone',
     accent: 'rose',
     icon: 'face',
     tagline: 'Read your skin correctly',
@@ -37,6 +38,8 @@ const TOPICS = [
   },
   {
     title: 'Clothes & makeup',
+    anchor: 'ag-wardrobe',
+    short: 'style',
     accent: 'teal',
     icon: 'tshirt',
     tagline: 'Wear your colors every day',
@@ -51,6 +54,8 @@ const TOPICS = [
   },
   {
     title: 'Hair & eyes',
+    anchor: 'ag-hair',
+    short: 'hair',
     accent: 'amber',
     icon: 'hair',
     tagline: 'Hair shades and eye colors',
@@ -66,23 +71,6 @@ const TOPICS = [
 ];
 
 export default function GuideTopics() {
-  const [active, setActive] = useState(0);
-  const tabs = useRef([]);
-
-  function onKey(e, i) {
-    const n = TOPICS.length;
-    let next = null;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % n;
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + n) % n;
-    if (e.key === 'Home') next = 0;
-    if (e.key === 'End') next = n - 1;
-    if (next !== null) {
-      e.preventDefault();
-      setActive(next);
-      tabs.current[next]?.focus();
-    }
-  }
-
   return (
     <section id="guide-topics" aria-labelledby="guideTopicsHeading">
       <div className="container">
@@ -94,60 +82,41 @@ export default function GuideTopics() {
           <p>Short, practical guides with hex codes, grouped by what you want to find out.</p>
         </div>
         <div className="gx">
-          <div className="gx-tabs" role="tablist" aria-label="Guide topics" aria-orientation="vertical">
-            {TOPICS.map((t, i) => (
-              <button
-                key={t.title}
-                ref={(el) => (tabs.current[i] = el)}
-                type="button"
-                role="tab"
-                id={`gx-tab-${i}`}
-                aria-selected={active === i}
-                aria-controls={`gx-panel-${i}`}
-                tabIndex={active === i ? 0 : -1}
-                className={`gx-tab tc-${t.accent}${active === i ? ' is-on' : ''}`}
-                onClick={() => setActive(i)}
-                onKeyDown={(e) => onKey(e, i)}
-              >
-                <span className="tc-icon" aria-hidden="true">
-                  <Icon name={t.icon} size={20} />
-                </span>
-                <span className="gx-tab-text">
-                  <strong>{t.title}</strong>
-                  <small>{t.tagline}</small>
-                </span>
-                <span className="gx-count">{t.links.length}</span>
-              </button>
-            ))}
-          </div>
           {TOPICS.map((t, i) => (
-            <div
-              key={t.title}
-              role="tabpanel"
-              id={`gx-panel-${i}`}
-              aria-labelledby={`gx-tab-${i}`}
-              hidden={active !== i}
-              className={`gx-panel tc-${t.accent}`}
-            >
+            <div key={t.title} className={`gx-card tc-${t.accent}`}>
+              <div className="gx-head">
+                <span className="gx-icon" aria-hidden="true">
+                  <Icon name={t.icon} size={28} />
+                </span>
+                <div>
+                  <h3 id={`gx-h-${i}`}>{t.title}</h3>
+                  <p>{t.tagline}</p>
+                </div>
+              </div>
               <ul className="gx-links">
-                {t.links.map(([slug, label], j) => (
+                {t.links.map(([slug, label]) => (
                   <li key={slug}>
                     <Link href={`/guides/${slug}`}>
-                      <span className="gx-num" aria-hidden="true">
-                        {String(j + 1).padStart(2, '0')}
-                      </span>
+                      <Icon name="document" size={18} />
                       <span className="gx-label">{label}</span>
-                      <Icon name="chevron" size={16} />
+                      <Icon name="chevron" size={18} />
                     </Link>
                   </li>
                 ))}
               </ul>
-              <p className="gx-more">
-                <Link href="/guides">Browse all guides →</Link>
-              </p>
+              <Link className="gx-foot" href={`/guides#${t.anchor}`}>
+                <Icon name="book" size={18} />
+                More {t.short} guides
+              </Link>
             </div>
           ))}
         </div>
+        <p className="gx-all">
+          <Link className="btn btn-primary" href="/guides">
+            <Icon name="book" size={18} />
+            Browse all guides →
+          </Link>
+        </p>
       </div>
     </section>
   );

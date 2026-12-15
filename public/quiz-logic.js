@@ -1099,13 +1099,14 @@ function renderFavorites(){
 /* =========================================================
    7. SEASON EXPLORER (tabs)
    ========================================================= */
+var SEASON_ACCENT = { spring:'pink', summer:'indigo', autumn:'amber', winter:'teal' };
 function buildSeasonExplorer(){
   var tabsWrap = document.getElementById('seasonTabs');
   SEASON_ORDER.forEach(function(key, i){
     var s = SEASONS[key];
     var tab = document.createElement('button');
     tab.type = 'button';
-    tab.className = 'season-tab';
+    tab.className = 'season-tab tc-'+SEASON_ACCENT[key];
     tab.id = 'tab-'+key;
     tab.setAttribute('role','tab');
     tab.setAttribute('aria-selected', key === state.activeSeasonTab ? 'true':'false');
@@ -1137,9 +1138,9 @@ function renderSeasonCard(key){
   }).join('');
   var avoidSw = s.avoid.map(function(c){ return '<div class="swatch" tabindex="0" role="button" aria-label="Avoid '+c+', click to copy"><div class="sw-color" style="background:'+c+'"></div><div class="sw-label">'+c+'</div><div class="copied-badge">Copied!</div></div>'; }).join('');
   mount.innerHTML =
-    '<div class="season-card" id="season-panel" role="tabpanel">'+
+    '<div class="season-card tc-'+SEASON_ACCENT[key]+'" id="season-panel" role="tabpanel" aria-labelledby="tab-'+key+'">'+
       '<div class="season-card-top">'+
-        '<div><h3>'+icon(s.icon,22)+' '+s.name+'</h3><p class="season-sub">'+s.tagline+', '+s.desc+'</p></div>'+
+        '<div class="season-card-head"><span class="season-card-icon" aria-hidden="true">'+icon(s.icon,24)+'</span><div><h3>'+s.name+' <span class="season-pill">'+s.tagline+'</span></h3><p class="season-sub">'+s.desc+'</p></div></div>'+
         '<button class="btn btn-primary btn-sm" id="thisIsMySeason" data-key="'+key+'">This Is My Season →</button>'+
       '</div>'+
       '<div class="palette-block">'+

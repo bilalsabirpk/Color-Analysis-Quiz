@@ -332,6 +332,7 @@ function ColorAnalysisGuideBody() {
 const SEASON_CARDS = [
   {
     key: 'spring',
+    accent: 'pink',
     name: 'Spring',
     tagline: 'Warm · Light · Bright',
     text: 'Golden undertones and a fresh, clear look.',
@@ -339,6 +340,7 @@ const SEASON_CARDS = [
   },
   {
     key: 'summer',
+    accent: 'indigo',
     name: 'Summer',
     tagline: 'Cool · Light · Soft',
     text: 'Rosy undertones and soft, low contrast.',
@@ -346,6 +348,7 @@ const SEASON_CARDS = [
   },
   {
     key: 'autumn',
+    accent: 'amber',
     name: 'Autumn',
     tagline: 'Warm · Deep · Soft',
     text: 'Warm undertones with rich, muted depth.',
@@ -353,6 +356,7 @@ const SEASON_CARDS = [
   },
   {
     key: 'winter',
+    accent: 'teal',
     name: 'Winter',
     tagline: 'Cool · Deep · Bright',
     text: 'Cool undertones with high contrast.',
@@ -373,13 +377,16 @@ export function SeasonsExplained() {
 
         <ul className="hs-season-grid">
           {SEASON_CARDS.map((s) => (
-            <li key={s.key} className="hs-season-card">
+            <li key={s.key} className={`hs-season-card tc-${s.accent}`}>
               <div className="hs-season-swatches" aria-hidden="true">
                 {s.colors.map((c) => (
                   <i key={c} style={{ background: c }} />
                 ))}
               </div>
               <div className="hs-season-body">
+                <span className="hs-season-icon" aria-hidden="true">
+                  <Icon name={s.key} size={22} />
+                </span>
                 <h3>
                   <Link href={`/guides/${s.key}-color-palette`}>{s.name}</Link>
                 </h3>
@@ -387,7 +394,8 @@ export function SeasonsExplained() {
                 <p>{s.text}</p>
               </div>
               <a href="#seasons" data-season-tab={s.key} className="hs-season-more">
-                View palette<span className="visually-hidden"> for {s.name}</span> →
+                View palette<span className="visually-hidden"> for {s.name}</span>
+                <Icon name="chevron" size={16} />
               </a>
             </li>
           ))}

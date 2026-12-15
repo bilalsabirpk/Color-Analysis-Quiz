@@ -12,7 +12,10 @@ export default function BlogPreview({ limit = 3 }) {
     <section id="blog" aria-labelledby="blogHeading">
       <div className="container">
         <div className="section-head">
-          <h2 id="blogHeading">Seasonal Color Analysis Guides</h2>
+          <p className="tc-kicker">From the blog</p>
+          <h2 id="blogHeading">
+            Seasonal Color Analysis <span className="grad-text">Guides</span>
+          </h2>
         </div>
 
         <div className="guide-list">

@@ -100,7 +100,10 @@ export default function SubSeasons() {
     <section id="sub-seasons" aria-labelledby="subSeasonsHeading">
       <div className="container">
         <div className="section-head">
-          <h2 id="subSeasonsHeading">12 Season Color Analysis: Find Your Sub-Season</h2>
+          <p className="tc-kicker">12 season system</p>
+          <h2 id="subSeasonsHeading">
+            12 Season Color Analysis: <span className="grad-text">Find Your Sub-Season</span>
+          </h2>
           <p>
             Each color season splits into three sub-seasons. Take the color analysis quiz to
             find your main season, then use these color palettes to narrow it down.

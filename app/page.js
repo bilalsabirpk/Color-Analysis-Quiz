@@ -20,7 +20,6 @@ import SubSeasons from '@/components/SubSeasons';
 import {
   HowItWorks,
   WhyUs,
-  ColorAnalysisGuide,
   SeasonsExplained,
   FaqPreview,
 } from '@/components/HomeSections';
@@ -114,7 +113,6 @@ export default function HomePage() {
 
         <HowItWorks />
         <WhyUs />
-        <ColorAnalysisGuide />
         <SeasonsExplained />
 
         {/* Interactive palette explorer — visually part of the section above. */}

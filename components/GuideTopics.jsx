@@ -1,10 +1,14 @@
 import Link from 'next/link';
+import Icon from '@/components/Icon';
 
 // Homepage "Popular guides by topic": a crawlable hub of hand-picked guide
 // links, grouped the way readers search (season, skin, clothes, hair & eyes).
 const TOPICS = [
   {
     title: 'Color seasons',
+    accent: 'purple',
+    icon: 'flower',
+    tagline: 'Find and understand your season',
     links: [
       ['how-seasonal-color-analysis-works', 'How seasonal color analysis works'],
       ['12-season-vs-4-season-color-analysis', '12 season vs 4 season'],
@@ -16,6 +20,9 @@ const TOPICS = [
   },
   {
     title: 'Skin tone & undertone',
+    accent: 'rose',
+    icon: 'face',
+    tagline: 'Read your skin correctly',
     links: [
       ['how-to-find-your-skin-tone', 'How to find your skin tone'],
       ['warm-vs-cool-undertones', 'Warm vs cool undertones'],
@@ -27,6 +34,9 @@ const TOPICS = [
   },
   {
     title: 'Clothes & makeup',
+    accent: 'teal',
+    icon: 'tshirt',
+    tagline: 'Wear your colors every day',
     links: [
       ['color-analysis-for-clothes', 'Color analysis for clothes'],
       ['outfit-color-combinations', 'Outfit color combinations'],
@@ -38,6 +48,9 @@ const TOPICS = [
   },
   {
     title: 'Hair & eyes',
+    accent: 'amber',
+    icon: 'hair',
+    tagline: 'Hair shades and eye colors',
     links: [
       ['best-hair-color-for-your-skin-tone', 'Best hair color for your skin tone'],
       ['best-hair-color-for-pale-skin', 'Best hair color for pale skin'],
@@ -54,23 +67,43 @@ export default function GuideTopics() {
     <section id="guide-topics" aria-labelledby="guideTopicsHeading">
       <div className="container">
         <div className="section-head">
-          <h2 id="guideTopicsHeading">Popular Color Analysis Guides by Topic</h2>
+          <p className="tc-kicker">Free guides</p>
+          <h2 id="guideTopicsHeading">
+            Popular Color Analysis Guides <span className="grad-text">by Topic</span>
+          </h2>
           <p>Short, practical guides with hex codes, grouped by what you want to find out.</p>
         </div>
         <div className="gt-grid">
           {TOPICS.map((t) => (
-            <nav key={t.title} className="gt-col" aria-label={t.title}>
-              <h3>{t.title}</h3>
+            <nav key={t.title} className={`gt-col tc-${t.accent}`} aria-label={t.title}>
+              <div className="gt-head">
+                <span className="tc-icon" aria-hidden="true">
+                  <Icon name={t.icon} size={22} />
+                </span>
+                <span className="gt-titles">
+                  <h3>{t.title}</h3>
+                  <span className="tc-tag">{t.tagline}</span>
+                </span>
+              </div>
               <ul>
                 {t.links.map(([slug, label]) => (
                   <li key={slug}>
-                    <Link href={`/guides/${slug}`}>{label}</Link>
+                    <Link href={`/guides/${slug}`}>
+                      <span>{label}</span>
+                      <Icon name="chevron" size={16} />
+                    </Link>
                   </li>
                 ))}
               </ul>
+              <p className="gt-count">{t.links.length} guides</p>
             </nav>
           ))}
         </div>
+        <p className="gt-all">
+          <Link href="/guides" className="btn btn-outline btn-sm">
+            Browse all guides →
+          </Link>
+        </p>
       </div>
     </section>
   );

@@ -273,9 +273,16 @@ export function FaqPreview() {
       />
       <div className="container">
         <div className="section-head">
-          <h2 id="faqPreviewHeading">Color Analysis Quiz FAQ</h2>
+          <p className="tc-kicker">Got questions?</p>
+          <h2 id="faqPreviewHeading">
+            Frequently Asked <span className="grad-text">Questions</span>
+          </h2>
+          <p>
+            Everything you need to know about our free color analysis quiz: how it works, what it
+            finds, and how your photo stays private.
+          </p>
         </div>
-        <FaqAccordion items={items} idPrefix="home-faq" />
+        <FaqAccordion items={items} idPrefix="home-faq" variant="grid" />
         <div className="hs-center">
           <Link href="/faq" className="hs-link">
             See all questions →

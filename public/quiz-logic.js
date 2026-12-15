@@ -1333,24 +1333,45 @@ function renderHarmony(hex){
   var mount = document.getElementById('harmonyResults');
   if(!mount) return;
 
-  function renderGroup(label, colors){
+  function renderGroup(label, desc, colors){
     var items = [hex].concat(colors);
     var html = items.map(function(c, i){
       var isBase = i === 0;
-      return '<button type="button" class="swatch harmony-swatch" data-hex="'+c+'" aria-label="'+c+(isBase?' · base':'')+', click to copy and try on your photo">'+
-        '<div class="sw-color" style="background:'+c+'"></div>'+
-        '<div class="sw-label">'+c+(isBase?' · base':'')+'</div>'+
-        '<div class="copied-badge" aria-hidden="true">Applied!</div>'+
+      return '<button type="button" class="hg-sw harmony-swatch" data-hex="'+c+'" aria-label="'+c+(isBase?' (base color)':'')+'. Try it on the photo and copy the hex code">'+
+        '<span class="hg-sw-color" style="background:'+c+'"></span>'+
+        '<span class="hg-sw-label">'+c+(isBase?'<small>Base</small>':'')+'</span>'+
+        '<span class="hg-sw-done" aria-hidden="true">Applied</span>'+
       '</button>';
     }).join('');
-    return '<div class="harmony-group"><h3>'+label+'</h3><div class="palette-row">'+html+'</div></div>';
+    return '<div class="harmony-group hg-card"><div class="hg-head"><h3>'+label+'</h3><p>'+desc+'</p></div><div class="hg-strip">'+html+'</div></div>';
   }
 
   mount.innerHTML =
-    renderGroup('Complementary', scheme.complementary) +
-    renderGroup('Analogous', scheme.analogous) +
-    renderGroup('Triadic', scheme.triadic) +
-    renderGroup('Split-Complementary', scheme.splitComplementary);
+    renderGroup('Complementary', 'Opposite on the wheel: bold contrast.', scheme.complementary) +
+    renderGroup('Analogous', 'Neighbors on the wheel: calm and easy.', scheme.analogous) +
+    renderGroup('Triadic', 'Evenly spaced: lively and balanced.', scheme.triadic) +
+    renderGroup('Split-Complementary', 'Softer than complementary, still vivid.', scheme.splitComplementary);
+
+  // Dots on the color wheel for the base and every harmony color.
+  var wheel = document.getElementById('harmonyWheel');
+  if(wheel){
+    wheel.querySelectorAll('.hx-dot').forEach(function(d){ d.remove(); });
+    var all = [hex].concat(scheme.complementary, scheme.analogous, scheme.triadic, scheme.splitComplementary);
+    var seen = {};
+    all.forEach(function(c, i){
+      if(seen[c]) return; seen[c] = 1;
+      var rgb = hexToRgb(c), hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+      var ang = (hsl.h - 90) * Math.PI / 180;
+      var dot = document.createElement('span');
+      dot.className = 'hx-dot' + (i === 0 ? ' is-base' : '');
+      dot.style.background = c;
+      dot.style.left = (50 + 40 * Math.cos(ang)) + '%';
+      dot.style.top = (50 + 40 * Math.sin(ang)) + '%';
+      wheel.appendChild(dot);
+    });
+    var baseEl = document.getElementById('harmonyWheelBase');
+    if(baseEl) baseEl.style.background = hex;
+  }
 
   mount.querySelectorAll('.harmony-swatch').forEach(function(btn){
     btn.addEventListener('click', function(){

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Icon from '@/components/Icon';
 import styles from './SubSeasons.module.css';
 
 const guideHref = (name) => `/guides/${name.toLowerCase().replace(/\s+/g, '-')}-color-palette`;
@@ -11,6 +12,7 @@ const guideHref = (name) => `/guides/${name.toLowerCase().replace(/\s+/g, '-')}-
 const FAMILIES = [
   {
     season: 'Spring',
+    accent: 'pink',
     trait: 'Warm and clear',
     subs: [
       {
@@ -32,6 +34,7 @@ const FAMILIES = [
   },
   {
     season: 'Summer',
+    accent: 'indigo',
     trait: 'Cool and soft',
     subs: [
       {
@@ -53,6 +56,7 @@ const FAMILIES = [
   },
   {
     season: 'Autumn',
+    accent: 'amber',
     trait: 'Warm and rich',
     subs: [
       {
@@ -74,6 +78,7 @@ const FAMILIES = [
   },
   {
     season: 'Winter',
+    accent: 'teal',
     trait: 'Cool and bold',
     subs: [
       {
@@ -112,10 +117,20 @@ export default function SubSeasons() {
 
         <div className={styles.grid}>
           {FAMILIES.map((f) => (
-            <div key={f.season} className={styles.family}>
-              <h3 className={styles.familyTitle}>
-                {f.season} <span>{f.trait}</span>
-              </h3>
+            <div key={f.season} className={`${styles.family} tc-${f.accent}`}>
+              <div className={styles.head}>
+                <span className={styles.icon} aria-hidden="true">
+                  <Icon name={f.season.toLowerCase()} size={24} />
+                </span>
+                <div className={styles.headText}>
+                  <h3>{f.season}</h3>
+                  <p>{f.trait}</p>
+                </div>
+                <Link href={`/guides/${f.season.toLowerCase()}-color-palette`} className={styles.seasonLink}>
+                  {f.season} guide
+                  <Icon name="chevron" size={16} />
+                </Link>
+              </div>
               <ul className={styles.list}>
                 {f.subs.map((s) => (
                   <li key={s.name} className={styles.item}>
@@ -124,15 +139,14 @@ export default function SubSeasons() {
                         <i key={c} style={{ background: c }} />
                       ))}
                     </div>
-                    <div>
-                      <h4>
-                        <Link href={guideHref(s.name)}>{s.name}</Link>
-                      </h4>
-                      <p>{s.text}</p>
-                      <Link href={guideHref(s.name)} className={styles.more}>
-                        {s.name} palette guide →
-                      </Link>
-                    </div>
+                    <h4>
+                      <Link href={guideHref(s.name)}>{s.name}</Link>
+                    </h4>
+                    <p>{s.text}</p>
+                    <Link href={guideHref(s.name)} className={styles.more} aria-label={`${s.name} palette guide`}>
+                      View palette
+                      <Icon name="chevron" size={15} />
+                    </Link>
                   </li>
                 ))}
               </ul>

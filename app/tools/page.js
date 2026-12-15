@@ -62,12 +62,15 @@ const SWATCHES = {
 const publicTools = TOOLS.filter((t) => t.href !== '/embed-widget');
 const embed = TOOLS.find((t) => t.href === '/embed-widget');
 const GROUP_LABEL = Object.fromEntries(TOOL_GROUPS.map((g) => [g.key, g.label]));
-const tools = publicTools.map(({ href, title, short, icon, group }) => ({
+const tools = publicTools.map(({ href, title, short, icon, group, accent, tagline, desc }) => ({
   href,
   title,
   short,
   icon,
   group,
+  accent,
+  tagline,
+  desc,
   groupLabel: GROUP_LABEL[group],
   words: SEARCH_WORDS[href] || '',
   photo: PHOTO_TOOLS.has(href),

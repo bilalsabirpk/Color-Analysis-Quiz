@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import ToolCard from '@/components/ToolCard';
 
 // /tools directory. One search box and a row of filters on top; with no
 // search or filter it also shows a 3-step "where to start" path and
@@ -153,33 +154,18 @@ export default function ToolsDirectory({ tools, path, goals }) {
             </button>
           </div>
         ) : (
-          <ul className="tx-cards">
+          <ul className="tc-grid tc-list">
             {shown.map((t) => (
               <li key={t.href}>
-                <Link href={t.href} className="tx-card">
-                  <span className="tx-cover" aria-hidden="true">
-                    {t.swatches.map((c) => (
-                      <i key={c} style={{ background: c }} />
-                    ))}
-                    <span className="tx-card-icon">
-                      <Icon name={t.icon} size={24} />
+                <ToolCard
+                  tool={t}
+                  badge={
+                    <span className={`tx-tag${t.photo ? ' is-photo' : ''}`}>
+                      <Icon name={t.photo ? 'camera' : 'check-circle'} size={14} />
+                      {t.photo ? 'Uses a selfie' : 'No photo needed'}
                     </span>
-                  </span>
-                  <span className="tx-card-body">
-                    <span className="tx-card-group">{t.groupLabel}</span>
-                    <strong>{t.title}</strong>
-                    <small>{t.short}</small>
-                    <span className="tx-card-foot">
-                      <span className={`tx-tag${t.photo ? ' is-photo' : ''}`}>
-                        <Icon name={t.photo ? 'camera' : 'check-circle'} size={14} />
-                        {t.photo ? 'Uses a selfie' : 'No photo needed'}
-                      </span>
-                      <span className="tx-open">
-                        Open <span aria-hidden="true">→</span>
-                      </span>
-                    </span>
-                  </span>
-                </Link>
+                  }
+                />
               </li>
             ))}
           </ul>

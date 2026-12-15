@@ -1,6 +1,6 @@
-import Icon from '@/components/Icon';
 import Link from 'next/link';
 import { TOOLS } from '@/lib/tools';
+import ToolCard from '@/components/ToolCard';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';
 import {
   QUIZ_SECTIONS_HTML,
@@ -142,17 +142,13 @@ export default function HomePage() {
         <section id="free-tools" aria-labelledby="freeToolsHeading">
           <div className="container">
             <div className="section-head">
-              <h2 id="freeToolsHeading">More Free Color Analysis Tools</h2>
-              <p>Each tool runs in your browser, free and without sign-up.</p>
+              <p className="tc-kicker">Free tools</p>
+              <h2 id="freeToolsHeading">More Free Color Analysis <span className="grad-text">Tools</span></h2>
+              <p>Every tool runs in your browser: your photo never leaves your device and there is no sign-up.</p>
             </div>
-            <div className="tools-grid">
+            <div className="tc-grid">
               {FREE_TOOLS.map((t) => (
-                <Link key={t.href} href={t.href} className="tool-card">
-                  <span className="tool-icon" aria-hidden="true"><Icon name={t.icon} size={26} /></span>
-                  <p className="tool-card-title">{t.title}</p>
-                  <p>{t.short}</p>
-                  <span className="tool-go" aria-hidden="true">Open tool →</span>
-                </Link>
+                <ToolCard key={t.href} tool={t} />
               ))}
             </div>
           </div>

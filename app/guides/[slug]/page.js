@@ -55,7 +55,9 @@ export default async function GuideArticlePage({ params }) {
       '@type': 'Article',
       headline: guide.title,
       description: guide.description,
-      image: [`${pageUrl}/opengraph-image`, ...(paletteImage ? [`${siteConfig.url}${paletteImage.src}`] : []), ...(outfitImage ? [`${siteConfig.url}${outfitImage.src}`] : []), ...(compareImage ? [`${siteConfig.url}${compareImage.src}`] : [])],
+      // Palette chart first: it is the most useful picture for Google to show
+      // as the result thumbnail.
+      image: [...(paletteImage ? [`${siteConfig.url}${paletteImage.src}`] : []), `${pageUrl}/opengraph-image`, ...(outfitImage ? [`${siteConfig.url}${outfitImage.src}`] : []), ...(compareImage ? [`${siteConfig.url}${compareImage.src}`] : [])],
       datePublished: guide.date,
       dateModified: guide.updated || guide.date,
       author: { '@type': 'Person', name: founder.name, url: `${siteConfig.url}/about` },

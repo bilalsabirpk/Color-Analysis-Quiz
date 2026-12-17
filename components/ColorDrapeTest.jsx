@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
-import { loadPhoto } from '@/lib/photo-engine';
+import { drawDrape, loadPhoto } from '@/lib/photo-engine';
 import { NEIGHBOR, SEASON_BLURBS, SEASON_NAMES, seasonFromScores } from '@/lib/season-estimate';
 
 // Virtual color drape test: the same photo is shown twice, each with a
@@ -22,44 +22,6 @@ const ROUNDS = [
 ];
 
 const MAX = { w: 2.5, d: 1.5, c: 1.5 };
-
-function drawDrape(ctx, img, color, top, metallic) {
-  const { width: w, height: h } = ctx.canvas;
-  ctx.drawImage(img, 0, 0, w, h);
-  const y = Math.round(h * top);
-  ctx.save();
-  ctx.beginPath();
-  // A soft neckline: shoulders curve down from the sides, with a shallow V.
-  ctx.moveTo(0, y + h * 0.04);
-  ctx.quadraticCurveTo(w * 0.18, y - h * 0.01, w * 0.36, y);
-  ctx.lineTo(w * 0.5, y + h * 0.07);
-  ctx.lineTo(w * 0.64, y);
-  ctx.quadraticCurveTo(w * 0.82, y - h * 0.01, w, y + h * 0.04);
-  ctx.lineTo(w, h);
-  ctx.lineTo(0, h);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.clip();
-  // Fabric shading: a gentle highlight at the top and folds.
-  const g = ctx.createLinearGradient(0, y, 0, h);
-  g.addColorStop(0, metallic ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.12)');
-  g.addColorStop(0.5, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(0,0,0,0.18)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, y - h * 0.02, w, h);
-  ctx.globalAlpha = metallic ? 0.18 : 0.08;
-  for (let i = 1; i < 6; i++) {
-    const x = (w / 6) * i;
-    const fold = ctx.createLinearGradient(x - w * 0.04, 0, x + w * 0.04, 0);
-    fold.addColorStop(0, 'rgba(0,0,0,0)');
-    fold.addColorStop(0.5, i % 2 ? 'rgba(0,0,0,1)' : 'rgba(255,255,255,1)');
-    fold.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = fold;
-    ctx.fillRect(x - w * 0.04, y, w * 0.08, h - y);
-  }
-  ctx.restore();
-}
 
 export default function ColorDrapeTest() {
   const uid = useId();

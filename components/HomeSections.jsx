@@ -421,6 +421,8 @@ const PREVIEW_QUESTIONS = [
   'Is my photo uploaded or stored anywhere?',
   'How accurate is online color analysis?',
   'Is a colour analysis test the same as a color analysis quiz?',
+  'Is this color analysis free?',
+  'Can I do color analysis online?',
 ];
 
 export function FaqPreview() {

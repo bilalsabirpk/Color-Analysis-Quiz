@@ -82,6 +82,10 @@ function season(slug) {
 
 const BASE_FAQS = [
   {
+    q: 'What is a color analysis palette?',
+    a: 'A color analysis palette is the set of colors chosen for your color season after a color analysis: core colors, neutrals, accent colors, metals and makeup tones that match your undertone, depth and contrast. Each of the 12 palettes on this page is a color analysis palette for one season.',
+  },
+  {
     q: 'What are the 12 seasonal color palettes?',
     a: 'They are the palettes of the 12-season color analysis system: Light Spring, Warm Spring, Bright Spring, Light Summer, Cool Summer, Soft Summer, Soft Autumn, Warm Autumn, Deep Autumn, Deep Winter, Cool Winter and Bright Winter. Each season splits into three types based on its strongest trait.',
   },

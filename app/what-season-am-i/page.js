@@ -178,7 +178,7 @@ const BASE_FAQS = [
   },
   {
     q: 'Is this color season quiz free?',
-    a: `Yes. The quiz and the photo color analysis on ${siteConfig.name} are completely free, with no sign-up. The quiz runs in your browser and your answers are not stored or sent anywhere.`,
+    a: `Yes. This color seasons quiz and the photo color analysis on ${siteConfig.name} are completely free, with no sign-up. The quiz runs in your browser and your answers are not stored or sent anywhere.`,
   },
 ];
 

@@ -8,6 +8,7 @@ import Icon from '@/components/Icon';
 import { CATEGORY_ICONS } from '@/components/GuideCard';
 import { withToolLinks } from '@/lib/guide-tool-links';
 import { withCrossLinks } from '@/lib/guide-cross-links';
+import { withQueryFaqs } from '@/lib/guide-query-faqs';
 import GuideCard from '@/components/GuideCard';
 import RelatedTools from '@/components/RelatedTools';
 import UndertoneCheck from '@/components/UndertoneCheck';
@@ -82,7 +83,8 @@ export default async function GuideArticlePage({ params }) {
   ];
 
   // FAQPage schema from any { type: 'faq' } blocks (links stripped to plain text).
-  const faqItems = guide.body.filter((b) => b.type === 'faq').flatMap((b) => b.items);
+  const body = withQueryFaqs(guide.slug, guide.body);
+  const faqItems = body.filter((b) => b.type === 'faq').flatMap((b) => b.items);
   if (faqItems.length) {
     articleJsonLd.push({
       '@context': 'https://schema.org',
@@ -100,7 +102,7 @@ export default async function GuideArticlePage({ params }) {
   const fmt = (d) =>
     new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const showUpdated = guide.updated && guide.updated !== guide.date;
-  const blocks = withToolLinks(guide.slug, withCrossLinks(guide.slug, guide.body));
+  const blocks = withToolLinks(guide.slug, withCrossLinks(guide.slug, body));
   const toc = blocks.filter((b) => b.type === 'h2').map((b) => ({ id: articleAnchor(b.text), label: b.text }));
   const article = (
     <div className="article-body">

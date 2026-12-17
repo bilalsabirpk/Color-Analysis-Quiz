@@ -9,17 +9,21 @@ import Icon from '@/components/Icon';
 // engines still see all of them.
 
 const TABS = [
-  { key: 'all', label: 'All tools' },
+  { key: 'all', label: 'Popular' },
   { key: 'skin', label: 'Season & skin', groups: ['season', 'skin'] },
   { key: 'makeup', label: 'Makeup', groups: ['makeup'] },
   { key: 'style', label: 'Clothes, hair & colors', groups: ['style'] },
 ];
 
-export default function HomeTools({ tools }) {
+export default function HomeTools({ tools: list }) {
+  // Newer tools go last, so "All tools" keeps the established ones on top.
+  const tools = [...list.filter((t) => !t.added), ...list.filter((t) => t.added)];
   const [tab, setTab] = useState('all');
   const active = TABS.find((t) => t.key === tab);
-  const show = (t) => tab === 'all' || active.groups.includes(t.group);
-  const count = (k) => (k === 'all' ? tools.length : tools.filter((t) => TABS.find((x) => x.key === k).groups.includes(t.group)).length);
+  // "Popular" shows the first 16 (four full rows); the rest stay in the
+  // HTML and appear under their category tab.
+  const show = (t, i) => (tab === 'all' ? i < 16 : active.groups.includes(t.group));
+  const count = (k) => (k === 'all' ? Math.min(16, tools.length) : tools.filter((t) => TABS.find((x) => x.key === k).groups.includes(t.group)).length);
 
   return (
     <div className="ht">
@@ -38,8 +42,8 @@ export default function HomeTools({ tools }) {
         ))}
       </div>
       <ul className="ht-grid">
-        {tools.map((t) => (
-          <li key={t.href} hidden={!show(t) || undefined}>
+        {tools.map((t, i) => (
+          <li key={t.href} hidden={!show(t, i) || undefined}>
             <Link href={t.href} className={`ht-card tc-${t.accent || 'purple'}`}>
               <span className="tc-icon" aria-hidden="true">
                 <Icon name={t.icon} size={20} />

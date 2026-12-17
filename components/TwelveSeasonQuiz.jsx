@@ -167,8 +167,8 @@ export default function TwelveSeasonQuiz({ palettes = {}, id = 'twelve-season-qu
                   <Link href={`/makeup-cheat-sheet?season=${result.season}`} className="btn btn-outline btn-sm">
                     My makeup cheat sheet
                   </Link>
-                  <Link href={`/guides/${result.alt}-color-palette`} className="btn btn-outline btn-sm">
-                    Compare {alt}
+                  <Link href={`/compare-color-seasons?a=${result.season}&b=${result.alt}`} className="btn btn-outline btn-sm">
+                    Compare with {alt}
                   </Link>
                   <button type="button" className="ut-reset" onClick={reset}>
                     Start over

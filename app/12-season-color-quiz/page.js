@@ -60,6 +60,10 @@ const FAQS = [
     a: 'Look at the "close second" season in your result. Neighboring seasons share a trait, so compare both palettes in daylight and keep the one that makes your skin look clearer and your eyes brighter.',
   },
   {
+    q: 'Is this the same as a 12 season colour analysis quiz?',
+    a: 'Yes. Colour is the British spelling. This 12 season colour analysis quiz gives the same result: your season and its colour palette, which you can print for free.',
+  },
+  {
     q: 'Is the 12 season quiz free?',
     a: 'Yes. It is free, with no sign-up, and your answers stay in your browser.',
   },

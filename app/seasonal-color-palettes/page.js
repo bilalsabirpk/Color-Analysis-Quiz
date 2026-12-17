@@ -101,6 +101,10 @@ const BASE_FAQS = [
     q: 'Why do the hex codes matter?',
     a: 'Product photos and screens change how colors look. A hex code gives you a fixed reference, so you can compare a shirt, lipstick or paint against your palette when shopping online.',
   },
+  {
+    q: 'What is a seasonal colour palette?',
+    a: 'It is the same as a seasonal color palette, with the British spelling. A seasonal colour palette is the set of colours that suit one of the 12 seasons. You can print yours free as a card or PDF.',
+  },
 ];
 
 const FAQS = [...BASE_FAQS, ...guideFaqs('/seasonal-color-palettes')];

@@ -177,6 +177,10 @@ const BASE_FAQS = [
     a: 'That is common, and it usually means you sit in a neighboring sub-season. A Spring and Autumn mix often points to Warm Spring or Warm Autumn, and a Summer and Winter mix often points to Cool Summer or Cool Winter. Hold colors from both palettes next to your face in daylight and keep the one that makes your skin look clearer.',
   },
   {
+    q: 'What is my color season?',
+    a: 'Your color season is the group of colors that matches your natural undertone, depth and contrast: Spring, Summer, Autumn or Winter. To answer "which color season am I?", this short seasonal color quiz asks about your skin, hair, eyes and veins and points you to the closest season.',
+  },
+  {
     q: 'Is this color season quiz free?',
     a: `Yes. This color seasons quiz and the photo color analysis on ${siteConfig.name} are completely free, with no sign-up. The quiz runs in your browser and your answers are not stored or sent anywhere.`,
   },

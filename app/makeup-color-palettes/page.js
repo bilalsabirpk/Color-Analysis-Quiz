@@ -66,6 +66,10 @@ function season(slug) {
 
 const FAQS = [
   {
+    q: 'What is color analysis makeup?',
+    a: 'Color analysis makeup means choosing lipstick, blush, eyeshadow and foundation undertone from your color season, so the shades match your natural coloring. Warm seasons suit corals, peaches and golden browns; cool seasons suit roses, berries and cool taupes.',
+  },
+  {
     q: 'What is a makeup color palette?',
     a: 'It is the set of lipstick, blush and eyeshadow shades that suit your color season. The shades follow the same undertone, depth and softness as your clothing palette, so your makeup looks like part of your face rather than sitting on top of it.',
   },

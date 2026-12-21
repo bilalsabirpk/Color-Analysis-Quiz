@@ -418,6 +418,9 @@
   .prose h3{font-size:17px;font-weight:700;margin:26px 0 10px;}
   .prose p{margin:0 0 16px;color:var(--ink-soft);line-height:1.7;}
   .prose ul{margin:0 0 16px;padding-left:22px;color:var(--ink-soft);line-height:1.7;}
+  .prose ol{margin:0 0 16px;padding-left:24px;color:var(--ink-soft);line-height:1.7;}
+  .prose ol li{margin-bottom:6px;padding-left:2px;}
+  .prose ol li::marker{color:var(--purple);font-weight:700;}
   .prose li{margin-bottom:8px;}
   .prose li::marker{color:var(--purple);}
   .prose strong{color:var(--ink);}

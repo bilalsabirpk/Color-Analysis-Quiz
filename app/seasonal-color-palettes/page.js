@@ -94,6 +94,10 @@ const BASE_FAQS = [
     a: 'Find your undertone first (warm or cool), then your depth and contrast. The free photo color analysis checks all three from a selfie, and the six-question season quiz works without a photo.',
   },
   {
+    q: 'How do I get my season color palette?',
+    a: 'Take a free season color analysis quiz: the photo color analysis reads your skin, hair and eyes from a selfie, or the 12 season color quiz asks a few questions. Your result links to your season color palette on this page, which you can also print as a card.',
+  },
+  {
     q: 'Can I wear colors from another season?',
     a: 'Yes. Seasons are a guide, not a rule. Neighboring seasons share many colors, so a Soft Autumn can often wear some Soft Summer shades. Keep the colors closest to your face from your own palette.',
   },

@@ -185,13 +185,13 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <BadgeImage
               src="https://startupfa.me/badge?t=classic&theme=default"
               alt="Color Analysis Quiz - Featured on Startup Fame"
               width="171"
               height="54"
               loading="lazy"
+              fallback="Startup Fame"
             />
           </a>
           <a
@@ -199,24 +199,19 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <BadgeImage
               src="https://huzzler.so/assets/images/embeddable-badges/featured.png"
               alt="Featured on Huzzler"
               width="159"
               height="55"
               loading="lazy"
+              fallback="Huzzler"
             />
           </a>
-          <a href="https://openhunts.com" target="_blank" rel="noopener noreferrer" title="OpenHunts Club">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://cdn.openhunts.com/badges/club.webp"
-              alt="OpenHunts Club Member"
-              width="250"
-              height="54"
-              loading="lazy"
-            />
+          {/* OpenHunts removed its badge image (cdn.openhunts.com/badges/club.webp
+              returns an error), so this is a text link like Findly and Fazier. */}
+          <a className="footer-featured-text" href="https://openhunts.com" target="_blank" rel="noopener noreferrer">
+            OpenHunts
           </a>
           <a href="https://smollaunch.com" target="_blank" rel="noopener">
             <BadgeImage

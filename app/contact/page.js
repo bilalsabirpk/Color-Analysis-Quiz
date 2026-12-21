@@ -5,7 +5,7 @@ import Icon from '@/components/Icon';
 
 export const metadata = {
   title: 'Contact Us',
-  description: `Contact ${siteConfig.name}: ask about your color analysis result, report a bug, suggest a feature or send a privacy question. We usually reply within ${siteConfig.responseTime.toLowerCase()}.`,
+  description: `Contact ${siteConfig.name}: ask about your color analysis result, report a bug, suggest a feature or send a privacy question. We reply within ${siteConfig.responseTime.toLowerCase()}.`,
   alternates: { canonical: '/contact' },
   openGraph: {
     ...OG_DEFAULTS,

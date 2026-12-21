@@ -32,6 +32,7 @@ const FAQS = [
   { q: 'How do I find my concealer shade?', a: 'Start with your foundation undertone. Under the eyes, choose one shade lighter with the same undertone; for blemishes and dark spots, match your skin exactly. Swatch on your jaw or under your eye and check in daylight.' },
   { q: 'What color corrector do I need for dark circles?', a: 'For blue or purple circles, peach on fair skin, peach or orange on medium skin and orange-red on deep skin. Brown circles usually need a slightly more orange corrector than blue ones.' },
   { q: 'Do I need a color corrector?', a: 'Only if concealer alone does not hide the color, or you need a lot of concealer to cover it. Mild shadows usually only need a good concealer.' },
+  { q: 'Is this a concealer match finder?', a: 'Yes. It is a free concealer match finder: answer a few questions about your skin and dark circles to find your concealer shade and the color corrector you need. If you are wondering how to find concealer shade matches in a store, take the result with you and swatch two shades on your jaw.' },
   { q: 'Why does my concealer look grey?', a: 'It is usually too light or too pink for you, which is common on medium and deep skin. Try a warmer, slightly deeper shade, or add a peach or orange corrector underneath.' },
 ];
 

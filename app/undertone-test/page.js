@@ -72,6 +72,10 @@ const BASE_FAQS = [
     a: 'Check a few signs in daylight: vein color on your wrist, whether gold or silver jewelry looks better, and whether cream or bright white flatters your face. Green veins, gold and cream point to warm; blue veins, silver and white point to cool. The test above combines six of these checks.',
   },
   {
+    q: 'Is this an undertone checker?',
+    a: 'Yes. This free undertone checker asks six quick questions (veins, jewelry, sun, white vs cream and more) and tells you if your undertone is warm, cool, neutral or olive. No photo is needed.',
+  },
+  {
     q: 'What is a neutral undertone?',
     a: 'A neutral undertone has roughly equal warm and cool tones. Gold and silver both look fine, and you can wear colors from both sides. Depth and contrast decide your best palette more than temperature does.',
   },

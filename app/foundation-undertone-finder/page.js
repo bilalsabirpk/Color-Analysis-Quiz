@@ -56,6 +56,10 @@ const FAQS = [
     a: 'Many brands use W for warm (yellow or golden), C for cool (pink), N for neutral and O for olive. Some use Y, G, R or P instead. Labels are not standard across brands, so always check the brand\'s own shade guide.',
   },
   {
+    q: 'Is this a foundation finder?',
+    a: 'Yes. It is a free foundation finder: answer a few questions to learn your foundation undertone and depth, plus the shade names to look for. If you are wondering how to find foundation shade matches in a store, swatch two or three shades on your jaw and pick the one that disappears in daylight.',
+  },
+  {
     q: 'Why does my foundation look orange or grey?',
     a: 'Orange usually means the foundation is too warm or too deep for you, or it has oxidized. Grey or ashy usually means it is too cool or too light, which is common on olive and deeper skin. Try the next undertone family over before changing depth.',
   },

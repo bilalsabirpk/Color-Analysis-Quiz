@@ -2594,10 +2594,10 @@ section.tx-body{padding:16px 0 50px;}
 .tc:hover{transform:translateY(-3px);box-shadow:0 16px 32px -18px rgba(79,70,229,.35);border-color:color-mix(in srgb,var(--acc) 35%,#ece6f7);}
 .tc:focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
 .tc-purple{--acc:#7c3aed;--acc-soft:#f3edff;}
-.tc-pink{--acc:#db2777;--acc-soft:#fdeef6;}
+.tc-pink{--acc:#be185d;--acc-soft:#fdeef6;}
 .tc-indigo{--acc:#4f46e5;--acc-soft:#eef0ff;}
-.tc-rose{--acc:#e11d48;--acc-soft:#ffeef1;}
-.tc-teal{--acc:#0d9488;--acc-soft:#e7f8f5;}
+.tc-rose{--acc:#be123c;--acc-soft:#ffeef1;}
+.tc-teal{--acc:#0f766e;--acc-soft:#e7f8f5;}
 .tc-amber{--acc:#c2410c;--acc-soft:#fff3e8;}
 .tc-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px;}
 .tc-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:var(--acc-soft);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 18%,transparent);}

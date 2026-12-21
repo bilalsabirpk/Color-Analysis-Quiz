@@ -118,6 +118,15 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Google AdSense: a plain async <script> in <head>, as AdSense asks.
+            next/script adds a data-nscript attribute that AdSense warns about. */}
+        {adsenseClientId && (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${adsenseClientId}`}
+            crossOrigin="anonymous"
+          />
+        )}
         {/* Applies a saved dark/light choice before first paint (no flash).
             Light is the default; components/ThemeToggle.jsx saves the choice. */}
         <script
@@ -153,17 +162,6 @@ export default function RootLayout({ children }) {
         </HideOnEmbed>
 
         <HideOnEmbed>
-        {/* Google AdSense — only injected once NEXT_PUBLIC_ADSENSE_CLIENT is set
-            (see lib/site-config.js and README.md for how to apply/activate). */}
-        {adsenseClientId && (
-          <Script
-            id="adsbygoogle-init"
-            async
-            strategy="afterInteractive"
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${adsenseClientId}`}
-            crossOrigin="anonymous"
-          />
-        )}
 
         {/* Google Analytics 4 — only injected once NEXT_PUBLIC_GA_ID is set. */}
         {gaId && (

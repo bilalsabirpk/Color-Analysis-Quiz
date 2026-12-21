@@ -11,7 +11,7 @@ import { SEASON_NAMES } from '@/lib/season-estimate';
 const PATH = '/hair-color-try-on';
 const TITLE = 'Hair Color Try-On: See New Hair Colors on Your Photo (Free)';
 const DESCRIPTION =
-  'Free hair color try-on: add a photo, tap your hair and preview blonde, copper, brown, red and black shades for your color season. Your photo never leaves your device.';
+  'Free hair color try-on: add a photo, tap your hair and preview blonde, copper, brown, red and black shades for your color season. Your photo stays private.';
 
 export const metadata = {
   title: { absolute: TITLE },

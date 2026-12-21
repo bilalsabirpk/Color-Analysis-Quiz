@@ -75,7 +75,13 @@ export default function GuidesIndexPage() {
 
         <section className="blog-body">
           <div className="container">
-            <BlogList guides={guides} />
+            {/* Only the fields the cards need: passing full guides would ship every
+                article body to the browser (BlogList is a client component). */}
+            <BlogList
+              guides={guides.map(({ slug, title, description, category, date, readTime, swatches }) => ({
+                slug, title, description, category, date, readTime, swatches,
+              }))}
+            />
 
             <AllGuidesIndex guides={guides} />
 

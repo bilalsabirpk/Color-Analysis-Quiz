@@ -423,6 +423,7 @@ const PREVIEW_QUESTIONS = [
   'Is a colour analysis test the same as a color analysis quiz?',
   'Is this color analysis free?',
   'Can I do color analysis online?',
+  'Is this a season color analysis quiz I can take online?',
 ];
 
 export function FaqPreview() {

@@ -1,22 +1,27 @@
 import Link from 'next/link';
 
 // Turns "[text](/path)" inside guide text into real internal links, so
-// guides can link to each other in context (not only via cards).
-const LINK_RE = /\[([^\]]+)\]\((\/[^)\s]*)\)/g;
+// guides can link to each other in context (not only via cards), and
+// "**text**" into bold.
+const INLINE_RE = /\[([^\]]+)\]\((\/[^)\s]*)\)|\*\*([^*]+)\*\*/g;
 
 export function withLinks(text) {
-  if (!text || !text.includes('](/')) return text;
+  if (!text || (!text.includes('](/') && !text.includes('**'))) return text;
   const out = [];
   let last = 0;
   let m;
-  LINK_RE.lastIndex = 0;
-  while ((m = LINK_RE.exec(text))) {
+  INLINE_RE.lastIndex = 0;
+  while ((m = INLINE_RE.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    out.push(
-      <Link key={m.index} href={m[2]}>
-        {m[1]}
-      </Link>
-    );
+    if (m[3] !== undefined) {
+      out.push(<strong key={m.index}>{m[3]}</strong>);
+    } else {
+      out.push(
+        <Link key={m.index} href={m[2]}>
+          {m[1]}
+        </Link>
+      );
+    }
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
@@ -73,6 +78,15 @@ export default function ArticleBody({ blocks, paletteImage, outfitImage, compare
                 </tbody>
               </table>
             </div>
+          );
+        }
+        if (block.type === 'ol') {
+          return (
+            <ol key={i}>
+              {block.items.map((item, j) => (
+                <li key={j}>{withLinks(item)}</li>
+              ))}
+            </ol>
           );
         }
         if (block.type === 'ul') {

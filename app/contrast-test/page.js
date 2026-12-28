@@ -32,6 +32,8 @@ const FAQS = [
   { q: 'What is personal contrast?', a: 'It is the difference in lightness between your hair, skin and eyes. Dark hair with fair skin is high contrast; hair, skin and eyes of similar depth are low contrast.' },
   { q: 'How do I know my contrast level?', a: 'Take a selfie in daylight and turn it black and white. Similar greys mean low contrast; a strong jump from light to dark means high contrast. The test above adds your eye color and eyebrows for a fuller answer.' },
   { q: 'Can deep skin be low contrast?', a: 'Yes. Deep skin with very dark hair and eyes can be low to medium contrast, because all the features are deep. Contrast is about the difference, not how dark you are.' },
+  { q: 'Am I high or low contrast?', a: 'Compare your hair, skin and eyes in a black and white selfie. If one feature is much darker than the others, for example dark hair with fair skin, you are high contrast; if they all look like similar greys, you are low contrast. The test above gives you the answer in about a minute.' },
+  { q: 'Is this a free high contrast test?', a: 'Yes. It is a free high contrast test that also tells you if you are medium or low contrast, and which outfit pairings suit your level. No sign-up and no photo needed.' },
 ];
 
 export default function ContrastTestPage() {

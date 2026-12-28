@@ -9,6 +9,7 @@ import { CATEGORY_ICONS } from '@/components/GuideCard';
 import { withToolLinks } from '@/lib/guide-tool-links';
 import { withCrossLinks } from '@/lib/guide-cross-links';
 import { withQueryFaqs } from '@/lib/guide-query-faqs';
+import { withExtraSections, extraUpdated } from '@/lib/guide-extra-sections';
 import GuideCard from '@/components/GuideCard';
 import RelatedTools from '@/components/RelatedTools';
 import UndertoneCheck from '@/components/UndertoneCheck';
@@ -43,8 +44,11 @@ export async function generateMetadata({ params }) {
 
 export default async function GuideArticlePage({ params }) {
   const { slug } = await params;
-  const guide = getGuide(slug);
-  if (!guide) notFound();
+  const base = getGuide(slug);
+  if (!base) notFound();
+  // A newer extra section moves the guide's modified date forward.
+  const xu = extraUpdated(base.slug);
+  const guide = xu && xu > (base.updated || base.date) ? { ...base, updated: xu } : base;
 
   const pageUrl = `${siteConfig.url}/guides/${guide.slug}`;
   const paletteImage = getPaletteImage(guide);
@@ -83,7 +87,7 @@ export default async function GuideArticlePage({ params }) {
   ];
 
   // FAQPage schema from any { type: 'faq' } blocks (links stripped to plain text).
-  const body = withQueryFaqs(guide.slug, guide.body);
+  const body = withQueryFaqs(guide.slug, withExtraSections(guide.slug, guide.body));
   const faqItems = body.filter((b) => b.type === 'faq').flatMap((b) => b.items);
   if (faqItems.length) {
     articleJsonLd.push({

@@ -90,6 +90,8 @@ const FAQS = [
   { q: 'Is this a skin tone detector or checker?', a: 'Yes. It works as a free online skin tone detector, checker, identifier and finder: upload a photo or pick a color, and it detects your skin depth and undertone and shows colors that suit you. It runs in your browser, so the image is not uploaded.' },
   { q: 'Can it detect my skin undertone from a photo?', a: 'It estimates your undertone (warm, cool, neutral or olive) from the skin color in the photo. For the most reliable result, use a daylight selfie with no filter and confirm with the undertone test.' },
   { q: 'What is the difference between skin tone and complexion?', a: 'Skin tone usually means how light or dark your skin is. Complexion often also includes texture and condition, like oily, dry or even. For choosing colors, skin tone and undertone are what matter.' },
+  { q: 'Can I use it as a skin color finder?', a: 'Yes. It works as a skin color finder: it samples your skin color from a photo, tells you your depth (fair, light, medium, tan or deep) and undertone, and shows colors to try for that undertone.' },
+  { q: 'Is this a skin undertone analysis too?', a: 'Yes. Along with depth it gives a quick skin undertone analysis (warm, cool, neutral or olive). Confirm it with the free undertone test, because indoor light can shift the result.' },
 ];
 
 export default function SkinToneAnalyzerPage() {

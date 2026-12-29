@@ -92,6 +92,7 @@ const FAQS = [
   { q: 'What is the difference between skin tone and complexion?', a: 'Skin tone usually means how light or dark your skin is. Complexion often also includes texture and condition, like oily, dry or even. For choosing colors, skin tone and undertone are what matter.' },
   { q: 'Can I use it as a skin color finder?', a: 'Yes. It works as a skin color finder: it samples your skin color from a photo, tells you your depth (fair, light, medium, tan or deep) and undertone, and shows colors to try for that undertone.' },
   { q: 'Is this a skin undertone analysis too?', a: 'Yes. Along with depth it gives a quick skin undertone analysis (warm, cool, neutral or olive). Confirm it with the free undertone test, because indoor light can shift the result.' },
+  { q: 'Can I get a skin tone analysis from a selfie?', a: 'Yes. Upload or take a selfie in daylight and the tool works as a skin tone identifier: it reads your depth and undertone from your cheek in a few seconds. Your photo never leaves your device.' },
 ];
 
 export default function SkinToneAnalyzerPage() {

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { formatGuideDate } from '@/lib/format-date';
 import Icon from '@/components/Icon';
 

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { OG_DEFAULTS } from '@/lib/site-config';
 import { SUB_SEASON_GUIDES } from '@/lib/sub-season-guides';
 import ToolPage from '@/components/ToolPage';

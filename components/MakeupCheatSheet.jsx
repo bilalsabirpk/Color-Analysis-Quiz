@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import Icon from '@/components/Icon';
 import { BLUSH, EYESHADOW, HAIR, LIPSTICK } from '@/lib/shade-data';
 import { SEASON_BLURBS, SEASON_METALS, SEASON_NAMES } from '@/lib/season-estimate';

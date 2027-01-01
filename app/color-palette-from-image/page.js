@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { OG_DEFAULTS } from '@/lib/site-config';
 import ToolPage from '@/components/ToolPage';
 import ImagePalette from '@/components/ImagePalette';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';
 import { getGuide } from '@/lib/guides-data';
 import FaqAccordion from '@/components/FaqAccordion';

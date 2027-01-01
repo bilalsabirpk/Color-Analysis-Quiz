@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { notFound } from 'next/navigation';
 import { siteConfig, founder } from '@/lib/site-config';
 import { GUIDES, getGuide, getRelatedGuides } from '@/lib/guides-data';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';
 import { SUB_SEASON_GUIDES } from '@/lib/sub-season-guides';
 import { getGuide } from '@/lib/guides-data';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';
 import UndertoneTest from '@/components/UndertoneTest';
 import FaqAccordion from '@/components/FaqAccordion';

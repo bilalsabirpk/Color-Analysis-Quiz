@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import QuizForm from '@/components/QuizForm';
 
 // Standalone skin undertone test for /undertone-test: six undertone-only

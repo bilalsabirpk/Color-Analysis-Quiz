@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { hexToLab } from '@/components/ColorChecker';
 import Icon from '@/components/Icon';
 

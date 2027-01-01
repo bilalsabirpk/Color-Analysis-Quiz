@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { OG_DEFAULTS } from '@/lib/site-config';
 import { getGuide } from '@/lib/guides-data';
 import ToolPage from '@/components/ToolPage';

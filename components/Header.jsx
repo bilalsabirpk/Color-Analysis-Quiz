@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { TOOLS } from '@/lib/tools';
 import ThemeToggle from '@/components/ThemeToggle';
 

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { siteConfig } from '@/lib/site-config';
 import { formatGuideDate } from '@/lib/format-date';
 import { SITE_PAGES, TOOL_LINKS, getGuidePages } from '@/lib/site-pages';

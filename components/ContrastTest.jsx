@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import QuizForm from '@/components/QuizForm';
 
 // Personal contrast test: how much your hair, skin, eyes and brows differ

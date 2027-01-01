@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import BadgeImage from '@/components/BadgeImage';
 import { siteConfig, footerSocial } from '@/lib/site-config';
 import { SOCIAL_ICON_PATHS } from '@/lib/social-icons';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import QuizForm from '@/components/QuizForm';
 
 // Gold or silver jewelry test: six undertone signs (it deliberately does

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import QuizForm from '@/components/QuizForm';
 import ShareResult from '@/components/ShareResult';
 import Icon from '@/components/Icon';

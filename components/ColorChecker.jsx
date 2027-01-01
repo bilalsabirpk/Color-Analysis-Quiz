@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { SEASON_NAMES, SEASON_SLUGS } from '@/lib/season-estimate';
 
 // "Does this color suit me?" Compares any color with the 12 shades of a

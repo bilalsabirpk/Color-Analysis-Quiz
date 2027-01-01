@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import Icon from '@/components/Icon';
 import { drawDrape, hexToRgb, loadPhoto, rgbToLab } from '@/lib/photo-engine';
 import { SEASON_BLURBS, SEASON_METALS, SEASON_NAMES, SEASON_SLUGS } from '@/lib/season-estimate';

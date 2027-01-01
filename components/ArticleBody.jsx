@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 
 // Turns "[text](/path)" inside guide text into real internal links, so
 // guides can link to each other in context (not only via cards), and

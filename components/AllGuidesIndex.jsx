@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { CATEGORY_ICONS } from '@/components/GuideCard';
 import Icon from '@/components/Icon';
 

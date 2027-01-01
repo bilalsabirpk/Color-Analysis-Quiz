@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';
 import ContactForm from '@/components/ContactForm';
 import Icon from '@/components/Icon';

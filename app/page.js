@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { TOOLS } from '@/lib/tools';
 import HomeTools from '@/components/HomeTools';
 import { siteConfig, OG_DEFAULTS } from '@/lib/site-config';

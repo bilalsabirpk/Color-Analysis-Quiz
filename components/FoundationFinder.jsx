@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import QuizForm, { ShadeList } from '@/components/QuizForm';
 
 // Foundation undertone finder: five questions → warm / cool / neutral /

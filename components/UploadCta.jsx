@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/Link';
 
 // Bottom-of-homepage call to action (replaces the old demo newsletter).
 // The button opens the quiz's own file picker (#fileInput in

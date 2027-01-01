@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import QuizForm, { ShadeList } from '@/components/QuizForm';
 import { QUESTIONS as FOUNDATION_QUESTIONS, DEPTHS, TONES, score } from '@/components/FoundationFinder';
 

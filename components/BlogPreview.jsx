@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { getLatestGuides } from '@/lib/guides-data';
 import GuideCard from '@/components/GuideCard';
 
